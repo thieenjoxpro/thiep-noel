@@ -1,0 +1,7 @@
+node_modules
+dist
+*.tsbuildinfo
+coverage
+.vercel
+# MediaPipe wasm + models are copied from node_modules at install/build time
+public/mediapipe/

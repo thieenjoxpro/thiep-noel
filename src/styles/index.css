@@ -1,0 +1,207 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Layout constants, overridden for short screens.
+ * --crest: distance of the snow-hill crest from the bottom of the screen.
+ * --bauble: diameter of the bauble ring.
+ */
+:root {
+  --column: min(100vw, 430px);
+  --bauble: 232px;
+  --globe: 280px;
+  --welcome-crest: 184px;
+  --globe-crest: 248px;
+  --deer-scale: 1;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+/* Mid-height phones (e.g. 412×732, 390×760). Spacing tightens via Tailwind's `short:` (≤ 820px). */
+@media (max-height: 820px) {
+  :root {
+    --bauble: 200px;
+    --globe: 240px;
+    --welcome-crest: 160px;
+    --globe-crest: 204px;
+    --deer-scale: 0.85;
+  }
+}
+
+@media (max-height: 720px) {
+  :root {
+    --bauble: 156px;
+    --globe: 200px;
+    --welcome-crest: 142px;
+    --globe-crest: 180px;
+    --deer-scale: 0.75;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-night-950 font-sans text-cream-50 antialiased;
+    margin: 0;
+  }
+  :focus-visible {
+    outline: 3px solid #f2c14e;
+    outline-offset: 3px;
+  }
+  h1,
+  .balance {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .title-script {
+    @apply font-script font-normal text-gold-400;
+    text-shadow: 0 2px 18px rgba(242, 193, 78, 0.35);
+  }
+  .glass {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* ---------- Decor animations (§6). Transform/opacity only. ---------- */
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes snowfall {
+  from {
+    transform: translateY(-20px);
+  }
+  to {
+    transform: translateY(calc(100vh + 20px));
+  }
+}
+@keyframes swing {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes swing-big {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+@keyframes kick {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+/* The flip happens off-screen. Width is the phone column, not the whole desktop viewport. */
+@keyframes run {
+  0% {
+    transform: translateX(-150px) scaleX(1);
+  }
+  46% {
+    transform: translateX(calc(var(--column) + 20px)) scaleX(1);
+  }
+  50% {
+    transform: translateX(calc(var(--column) + 20px)) scaleX(-1);
+  }
+  96% {
+    transform: translateX(-150px) scaleX(-1);
+  }
+  100% {
+    transform: translateX(-150px) scaleX(1);
+  }
+}
+@keyframes hop {
+  to {
+    transform: translateY(-7px);
+  }
+}
+@keyframes leg {
+  from {
+    transform: rotate(-24deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
+@keyframes wobble {
+  25% {
+    transform: rotate(-3deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+
+.anim-twinkle {
+  animation: twinkle 1.6s ease-in-out infinite;
+}
+.anim-snowfall {
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.anim-swing {
+  animation: swing var(--swing-dur, 2.6s) ease-in-out infinite alternate;
+}
+.anim-swing-big {
+  animation: swing-big 0.75s ease-in-out 2 alternate;
+}
+.anim-kick {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: kick var(--kick-dur, 1.3s) ease-in-out infinite alternate;
+}
+.anim-sway {
+  animation: sway 3.2s ease-in-out infinite alternate;
+}
+.anim-run {
+  animation: run var(--run-dur, 16s) linear infinite;
+}
+.anim-hop {
+  animation: hop 0.3s ease-in-out infinite alternate;
+}
+.anim-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: leg 0.3s ease-in-out infinite alternate;
+}
+.anim-leg-late {
+  animation-delay: -0.3s;
+}
+.anim-wobble {
+  animation: wobble 0.3s ease-in-out;
+}
+
+/*
+ * Belt and braces: components already drop the animation classes when the
+ * user prefers reduced motion (see useReducedMotion), this catches anything else.
+ * Every element's base style is its resting pose.
+ */
+@media (prefers-reduced-motion: reduce) {
+  [class*='anim-'] {
+    animation: none !important;
+  }
+}
