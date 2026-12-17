@@ -205,3 +205,17 @@
     animation: none !important;
   }
 }
+
+/* Processing overlay shimmer: a light band sweeping across the bauble. */
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.anim-shimmer {
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 248, 236, 0.18) 50%, transparent 80%);
+  animation: shimmer 1.4s ease-in-out infinite;
+}

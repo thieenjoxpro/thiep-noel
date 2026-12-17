@@ -13,7 +13,7 @@ describe('flow store', () => {
     expect(useFlow.getState().zoom).toBe(1);
   });
 
-  it('reset closes bitmaps and clears image state', () => {
+  it("reset closes bitmaps and clears image state", () => {
     const source = fakeBitmap();
     const cutout = fakeBitmap();
     useFlow.setState({ source, cutout, zoom: 1.8, faceBox: { x: 1, y: 2, w: 3, h: 4 }, error: 'no-face' });

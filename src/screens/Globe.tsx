@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useFlow } from '../app/store';
 import { Button } from '../components/Button';
 import { ChevronLeftIcon, DownloadIcon, RedoIcon, ShareIcon, SnowflakeIcon } from '../components/icons';
@@ -12,21 +12,99 @@ import { RunningReindeer } from '../decor/RunningReindeer';
 import { Snowfall } from '../decor/Snowfall';
 import { SwingingSanta } from '../decor/SwingingSanta';
 import { useReducedMotion } from '../lib/motion';
-import { GlobePlaceholder } from './GlobePlaceholder';
+import type { SnowGlobeHandle } from '../features/globe/SnowGlobe';
+import { listenForShake, requestMotionPermission } from '../features/globe/shake';
+
+// The renderer and the export are lazy chunks, off the welcome screen's critical path.
+const SnowGlobe = lazy(() => import('../features/globe/SnowGlobe').then((m) => ({ default: m.SnowGlobe })));
+type ExportModules = [typeof import('../features/export/compose'), typeof import('../features/export/saveShare')];
+const loadExport = () =>
+  Promise.all([import('../features/export/compose'), import('../features/export/saveShare')]) as Promise<ExportModules>;
+
+const hasMotionPermissionApi = () =>
+  typeof DeviceMotionEvent !== 'undefined' && 'requestPermission' in (DeviceMotionEvent as object);
 
 const CREST = 'var(--globe-crest)';
 
 export function Globe() {
   const go = useFlow((s) => s.go);
-  const reset = useFlow((s) => s.reset);
+  const face = useFlow((s) => s.face) ?? null;
   const reduced = useReducedMotion();
   const [toast, setToast] = useState<string | null>(null);
   const [wobble, setWobble] = useState(false);
   const hideToast = useCallback(() => setToast(null), []);
+  const globeRef = useRef<SnowGlobeHandle>(null);
+  const motionAsked = useRef(false);
+  const stopMotion = useRef<(() => void) | null>(null);
+
+  /*
+   * The PNG is rendered ahead of time (initially and whenever the snow settles),
+   * so a tap on "Lưu ảnh"/"Chia sẻ" reaches navigator.share() without a long
+   * await. iOS Safari rejects share() once the tap's user activation has expired.
+   */
+  const card = useRef<Promise<Blob> | null>(null);
+  const mods = useRef<ExportModules | null>(null);
+  const prepare = useCallback(() => {
+    const p = loadExport().then((m) => {
+      mods.current = m;
+      return m[0].composeCard(face, globeRef.current?.snapshot() ?? []);
+    });
+    card.current = p;
+    p.catch(() => {
+      if (card.current === p) card.current = null;
+    });
+  }, [face]);
 
   const shake = () => {
-    // TODO(M4): kick the particle system + DeviceMotion permission on first tap.
+    card.current = null;
+    globeRef.current?.shake();
     if (!reduced) setWobble(true);
+    // iOS: the motion permission prompt must come from a user gesture (first "Lắc" tap).
+    if (!motionAsked.current && hasMotionPermissionApi()) {
+      motionAsked.current = true;
+      void requestMotionPermission().then((ok) => {
+        if (ok && !stopMotion.current) stopMotion.current = listenForShake(() => shakeRef.current());
+      });
+    }
+  };
+  const shakeRef = useRef(shake);
+  useLayoutEffect(() => {
+    shakeRef.current = shake;
+  });
+
+  useEffect(() => {
+    // Android & co.: no permission API, listen right away.
+    if (!hasMotionPermissionApi() && typeof DeviceMotionEvent !== 'undefined') {
+      stopMotion.current = listenForShake(() => shakeRef.current());
+    }
+    return () => stopMotion.current?.();
+  }, []);
+
+  const getCard = async (): Promise<[Blob, ExportModules[1]] | null> => {
+    try {
+      if (!card.current) prepare();
+      const blob = await card.current;
+      const m = mods.current ?? (await loadExport());
+      return blob ? [blob, m[1]] : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const onSave = async () => {
+    const got = await getCard();
+    if (!got) return;
+    const [blob, io] = got;
+    const outcome = await io.saveImage(blob, () => setToast('Đang mở menu chia sẻ'));
+    if (outcome === 'downloaded') setToast('Đã lưu ảnh vào máy');
+  };
+
+  const onShare = async () => {
+    const got = await getCard();
+    if (!got) return;
+    const [blob, io] = got;
+    const outcome = await io.shareImage(blob, () => setToast('Đang mở menu chia sẻ'));
+    if (outcome === 'downloaded') setToast('Đã lưu ảnh vào máy');
   };
 
   return (
@@ -55,14 +133,11 @@ export function Globe() {
             style={{ width: 'var(--globe)', height: 'var(--globe)' }}
             onAnimationEnd={() => setWobble(false)}
           >
-            <div className="absolute inset-0 overflow-hidden rounded-full">
-              <GlobePlaceholder />
+            <div className="absolute inset-0 rounded-full" style={{ boxShadow: '0 0 50px rgba(108,184,255,.18)' }}>
+              <Suspense fallback={<div className="h-full w-full rounded-full bg-[#0F2A47]" />}>
+                <SnowGlobe ref={globeRef} face={face} onSettled={prepare} />
+              </Suspense>
             </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full border-4 border-[rgba(255,248,236,.6)]"
-              style={{ boxShadow: '0 0 50px rgba(108,184,255,.18)' }}
-            />
           </div>
           <svg
             aria-hidden="true"
@@ -100,21 +175,18 @@ export function Globe() {
         <Toast message={toast} onHide={hideToast} />
 
         <div className="mt-3 flex flex-col gap-3 short:mt-1.5 short:gap-2.5">
-          {/* TODO(M5): real export + Web Share / download. The toasts are wired for layout review. */}
-          <Button icon={<DownloadIcon />} onClick={() => setToast('Đã lưu ảnh vào máy')}>
+          <Button icon={<DownloadIcon />} onClick={() => void onSave()}>
             Lưu ảnh
           </Button>
           <div className="grid grid-cols-2 gap-3 short:gap-2.5">
-            <Button variant="dark" icon={<ShareIcon size={20} />} onClick={() => setToast('Đang mở menu chia sẻ')}>
+            <Button variant="dark" icon={<ShareIcon size={20} />} onClick={() => void onShare()}>
               Chia sẻ
             </Button>
             <Button
               variant="dark"
               icon={<RedoIcon size={20} />}
-              onClick={() => {
-                reset();
-                go('photo');
-              }}
+              // go('photo') releases every image (reset + bitmap.close()).
+              onClick={() => go('photo')}
             >
               Làm lại
             </Button>

@@ -5,6 +5,9 @@ import { afterEach, beforeEach } from 'vitest';
 /** Tests flip this to emulate `prefers-reduced-motion: reduce`. */
 export const media = { reducedMotion: false };
 
+// jsdom has no canvas: components must cope with a null 2D context.
+HTMLCanvasElement.prototype.getContext = (() => null) as unknown as HTMLCanvasElement['getContext'];
+
 beforeEach(() => {
   media.reducedMotion = false;
   window.matchMedia = (query: string): MediaQueryList =>

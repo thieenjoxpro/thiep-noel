@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
 import { useFlow } from '../app/store';
+import { InAppBanner } from '../components/InAppBanner';
+import { prefetchModelFiles } from '../features/face/vision';
 import { Button } from '../components/Button';
 import { ArrowRightIcon, CameraIcon, FaceScanIcon, LockIcon, SnowflakeIcon } from '../components/icons';
 import { Screen } from '../components/Screen';
@@ -20,8 +23,9 @@ const FEATURES = [
 
 export function Welcome() {
   const go = useFlow((s) => s.go);
-  // TODO(M2): preload MediaPipe wasm + models in idle time here.
-  // TODO(later): anonymous page-view counting must never touch image data. Not implemented.
+  // Download MediaPipe wasm + models in idle time so the photo step feels instant.
+  useEffect(() => prefetchModelFiles(), []);
+  // TODO: if anonymous page-view counting is ever added, it must never touch image data.
 
   return (
     <Screen label="Màn chào">
@@ -35,6 +39,7 @@ export function Welcome() {
       <RunningReindeer width={120} restX={40} crest={CREST} />
       <RunningReindeer width={84} restX={250} delay={-8} opacity={0.85} crest={CREST} />
 
+      <InAppBanner />
       <div className="relative z-10 flex flex-1 flex-col px-6 pb-[calc(28px+var(--safe-bottom))] pt-[204px] short:pb-[calc(16px+var(--safe-bottom))] short:pt-[146px]">
         <div className="flex flex-col items-center text-center">
           <div className="rounded-full border-[1.5px] border-gold-400 px-3.5 py-[5px] text-[13px] font-semibold tracking-[.1em] text-gold-400">

@@ -9,12 +9,23 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Thiệp Noel 2026" />
     <meta property="og:description" content="Đưa gương mặt bạn vào quả cầu tuyết Giáng sinh" />
-    <!-- TODO(M5): add og:image (static 1200×630 in /public) + og:url -->
+    <meta property="og:url" content="https://noel.oxpro.site/" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:image" content="https://noel.oxpro.site/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Quả cầu tuyết Giáng sinh với dòng chữ Giáng sinh an lành" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- css2 serves per-script unicode-range files, so the Vietnamese subset is fetched only when needed. -->
+    <!--
+      css2 serves per-script unicode-range files, so only the Vietnamese/Latin subsets in use are fetched.
+      Preloaded here, applied from main.tsx so it does not block first paint (CSP forbids an inline onload).
+    -->
     <link
-      rel="stylesheet"
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Pacifico&display=swap"
     />
   </head>

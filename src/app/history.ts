@@ -8,6 +8,18 @@ function isStep(v: unknown): v is Step {
 }
 
 /**
+ * Images live only in memory, so a history entry can outlive its data
+ * (e.g. Back after "Làm lại"). Such steps fall back to the photo step.
+ */
+export function resolveStep(step: Step, s: Pick<FlowState, 'source' | 'cutout' | 'face'>): Step {
+  if (step === 'processing') return 'photo';
+  if (step === 'crop' && !(s.source && s.cutout)) return 'photo';
+  if (step === 'manualCrop' && !s.source) return 'photo';
+  if (step === 'globe' && !s.face) return 'photo';
+  return step;
+}
+
+/**
  * Mirrors `step` into browser history so the Back button walks back through the flow.
  * `processing` is an overlay on the photo step, so it never gets its own entry.
  * Returns a cleanup function.
@@ -23,10 +35,12 @@ export function syncHistory(store: UseBoundStore<StoreApi<FlowState>>): () => vo
 
   const onPop = (e: PopStateEvent) => {
     const raw: unknown = (e.state as { step?: unknown } | null)?.step;
-    const step: Step = isStep(raw) ? raw : 'welcome';
+    const wanted: Step = isStep(raw) ? raw : 'welcome';
+    const step = resolveStep(wanted, store.getState());
     fromPop = true;
     store.getState().go(step);
     fromPop = false;
+    if (step !== wanted) window.history.replaceState({ step }, '');
   };
   window.addEventListener('popstate', onPop);
 

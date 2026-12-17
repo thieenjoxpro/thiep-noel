@@ -1,0 +1,37 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.c{position:relative;width:1200px;height:630px;overflow:hidden;background:linear-gradient(180deg,#06142A 0%,#0B1F33 55%,#143456 100%);font-family:'Be Vietnam Pro',sans-serif;color:#FFF8EC}
+.snow{position:absolute;border-radius:50%;background:#fff}
+.ground{position:absolute;left:-200px;top:520px;width:1600px;height:500px;border-radius:50%;background:#E6EEF5}
+.t{position:absolute;left:80px;top:170px;width:600px}
+.badge{display:inline-block;padding:6px 18px;border:2px solid #F2C14E;border-radius:999px;color:#F2C14E;font-weight:700;letter-spacing:.1em;font-size:22px}
+h1{margin:22px 0 18px;font-family:Pacifico;font-weight:400;font-size:66px;line-height:1.2;white-space:nowrap;color:#F2C14E;text-shadow:0 2px 24px rgba(242,193,78,.4)}
+p{margin:0;font-size:30px;line-height:1.45;color:#D9E1E8}
+.g{position:absolute;left:730px;top:86px;width:380px;height:380px}
+</style></head><body><div class="c" id="c">
+<svg width="1200" height="60" viewBox="0 0 390 40" preserveAspectRatio="none" style="position:absolute;left:0;top:0"><path d="M0 6 Q97 50 195 10 Q293 50 390 6" fill="none" stroke="#2E4A3A" stroke-width="1"/></svg>
+<div id="bulbs"></div><div id="flakes"></div>
+<div class="ground"></div>
+<div class="t"><span class="badge">NOEL 2026</span><h1>Giáng sinh an lành</h1><p>Đưa gương mặt bạn vào quả cầu tuyết Giáng sinh</p></div>
+<svg class="g" viewBox="0 0 280 280">
+<defs><radialGradient id="gl" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#1C4670"/><stop offset="1" stop-color="#0F2A47"/></radialGradient><clipPath id="cl"><circle cx="140" cy="140" r="140"/></clipPath></defs>
+<g clip-path="url(#cl)"><rect width="280" height="280" fill="url(#gl)"/><ellipse cx="140" cy="280" rx="200" ry="90" fill="#E6EEF5"/>
+<polygon points="30,222 52,160 74,222" fill="#1D6B46"/><polygon points="40,190 52,150 64,190" fill="#2A8A5C"/><polygon points="208,222 232,152 256,222" fill="#1D6B46"/><polygon points="218,188 232,142 246,188" fill="#2A8A5C"/><circle cx="52" cy="148" r="4" fill="#F2C14E"/><circle cx="232" cy="140" r="4" fill="#F2C14E"/>
+<path d="M92 232 A48 48 0 0 1 188 232 V300 H92 Z" fill="#D4252F"/><rect x="136" y="192" width="8" height="108" fill="#FFF8EC"/>
+<circle cx="140" cy="146" r="56" fill="#1B4468"/>
+<g fill="none" stroke="#FFF8EC" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"><circle cx="140" cy="140" r="18"/><path d="M106 190c3-20 17-30 34-30s31 10 34 30"/></g>
+<g transform="translate(84 40) scale(.9333)"><path d="M10 64 Q50 -6 104 22 L108 34 Q80 34 110 64 Z" fill="#D4252F"/><rect x="2" y="56" width="116" height="16" rx="8" fill="#FFF8EC"/><circle cx="106" cy="24" r="9" fill="#FFF8EC"/></g>
+<g id="gs"></g>
+<ellipse cx="81" cy="50" rx="35" ry="20" fill="#fff" opacity=".16" transform="rotate(-30 81 50)"/></g>
+<circle cx="140" cy="140" r="138" fill="none" stroke="rgba(255,248,236,.6)" stroke-width="4"/></svg>
+<svg width="400" height="86" viewBox="0 0 300 64" style="position:absolute;left:720px;top:446px"><path d="M40 6 H260 L284 60 H16 Z" fill="#8A5632"/><path d="M40 6 H260 L264 16 H36 Z" fill="#A66B40"/><rect x="92" y="24" width="116" height="24" rx="4" fill="#F2C14E"/><text x="150" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#0B1F33" font-family="Be Vietnam Pro">NOEL 2026</text></svg>
+</div>
+<script>
+let s=7;const r=()=>((s=(s*16807)%2147483647)/2147483647);
+const cols=['#FF5A5F','#F2C14E','#4CC38A','#6CB8FF'];
+[[39,20],[78,28],[117,29],[156,23],[195,10],[234,23],[273,29],[312,28],[351,20]].forEach(([x,y],i)=>{const d=document.createElement('div');const c=cols[i%4];d.style.cssText=`position:absolute;left:${x/390*1200-8}px;top:${y*1.5-2}px;width:16px;height:22px;border-radius:50%;background:${c};box-shadow:0 0 18px 4px ${c}`;document.getElementById('bulbs').appendChild(d)});
+for(let i=0;i<60;i++){const d=document.createElement('div');d.className='snow';const z=2+r()*4;d.style.cssText=`left:${r()*1200}px;top:${40+r()*480}px;width:${z}px;height:${z}px;opacity:${.35+r()*.5}`;document.getElementById('flakes').appendChild(d)}
+const gs=document.getElementById('gs');for(let i=0;i<70;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',20+r()*240);c.setAttribute('cy',20+r()*200);c.setAttribute('r',1.5+r()*1.5);c.setAttribute('fill','#fff');c.setAttribute('opacity','.85');gs.appendChild(c)}
+</script></body></html>

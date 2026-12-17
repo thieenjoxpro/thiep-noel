@@ -3,5 +3,5 @@ dist
 *.tsbuildinfo
 coverage
 .vercel
-# MediaPipe wasm + models are copied from node_modules at install/build time
-public/mediapipe/
+# MediaPipe wasm is copied from node_modules at install/build time (models are committed)
+public/mediapipe/wasm/
