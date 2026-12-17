@@ -1,5 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { useAnim, useReducedMotion } from '../lib/motion';
+import { SANTA, SANTA_FACE } from './characters';
+import { FaceDisc } from './FaceDisc';
 
 type Size = 'sm' | 'md' | 'lg';
 
@@ -13,10 +15,12 @@ const SIZES: Record<Size, { box: string; rope: string; swing: string; kick: stri
 interface Props {
   size: Size;
   className?: string;
+  /** Object URL of the user's face; replaces Santa's drawn face when set. */
+  faceUrl?: string | null;
 }
 
 /** Santa hanging from a rope (§6.3). Tap for a big swing (easter egg). */
-export function SwingingSanta({ size, className = '' }: Props) {
+export function SwingingSanta({ size, className = '', faceUrl = null }: Props) {
   const anim = useAnim();
   const reduced = useReducedMotion();
   const [bigSwing, setBigSwing] = useState(false);
@@ -41,36 +45,18 @@ export function SwingingSanta({ size, className = '' }: Props) {
           if (!reduced) setBigSwing(true);
         }}
       >
-        <line x1="50" y1="0" x2="50" y2="34" stroke="#C9A36B" strokeWidth="3" />
-        <path d="M34 74 L47 14 M66 74 L53 30" stroke="#D4252F" strokeWidth="11" strokeLinecap="round" />
-        <circle cx="48" cy="12" r="6" fill="#FFF8EC" />
-        <circle cx="52" cy="28" r="6" fill="#FFF8EC" />
-        <g className={anim('anim-kick')} data-decor="kick">
-          <rect x="36" y="112" width="11" height="20" fill="#B81D26" />
-          <rect x="53" y="112" width="11" height="20" fill="#B81D26" />
-          <ellipse cx="40" cy="134" rx="9" ry="6" fill="#1E1E24" />
-          <ellipse cx="60" cy="134" rx="9" ry="6" fill="#1E1E24" />
-        </g>
-        <ellipse cx="50" cy="96" rx="24" ry="26" fill="#D4252F" />
-        <rect x="46" y="72" width="8" height="46" rx="3" fill="#FFF8EC" />
-        <rect x="26" y="94" width="48" height="9" fill="#1E1E24" />
-        <rect x="43" y="92" width="14" height="13" rx="2" fill="none" stroke="#F2C14E" strokeWidth="2.5" />
-        <path d="M35 46 Q48 18 70 22 L72 28 Q60 30 65 46 Z" fill="#D4252F" />
-        <circle cx="71" cy="22" r="5" fill="#FFF8EC" />
-        <circle cx="50" cy="56" r="14" fill="#F2C9A5" />
-        <rect x="33" y="42" width="34" height="9" rx="4.5" fill="#FFF8EC" />
-        <circle cx="45" cy="55" r="1.8" fill="#2B1B12" />
-        <circle cx="55" cy="55" r="1.8" fill="#2B1B12" />
-        <circle cx="41" cy="60" r="3" fill="#F29A9A" opacity=".7" />
-        <circle cx="59" cy="60" r="3" fill="#F29A9A" opacity=".7" />
-        <path d="M36 58 Q36 82 50 86 Q64 82 64 58 Q57 66 50 66 Q43 66 36 58 Z" fill="#FFFFFF" />
-        <circle cx="50" cy="61" r="2.6" fill="#E7A987" />
-        <path
-          d="M42 64 Q46 60 50 64 Q54 60 58 64 Q54 68 50 66 Q46 68 42 64 Z"
-          fill="#FFFFFF"
-          stroke="#E3DED3"
-          strokeWidth=".8"
-        />
+        {/* Layers are constant markup from characters.ts, shared with the PNG export. */}
+        <g dangerouslySetInnerHTML={{ __html: SANTA.back }} />
+        <g className={anim('anim-kick')} data-decor="kick" dangerouslySetInnerHTML={{ __html: SANTA.legs }} />
+        <g dangerouslySetInnerHTML={{ __html: SANTA.body }} />
+        {faceUrl ? (
+          <>
+            <FaceDisc slot={SANTA_FACE} href={faceUrl} />
+            <g dangerouslySetInnerHTML={{ __html: SANTA.faceTop }} />
+          </>
+        ) : (
+          <g dangerouslySetInnerHTML={{ __html: SANTA.head }} />
+        )}
       </svg>
     </div>
   );

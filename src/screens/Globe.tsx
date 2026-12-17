@@ -1,7 +1,17 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useFlow } from '../app/store';
 import { Button } from '../components/Button';
-import { ChevronLeftIcon, DownloadIcon, RedoIcon, ShareIcon, SnowflakeIcon } from '../components/icons';
+import { BitmapCover } from '../components/BitmapCover';
+import {
+  ChevronLeftIcon,
+  DownloadIcon,
+  GalleryIcon,
+  MusicIcon,
+  MusicOffIcon,
+  RedoIcon,
+  ShareIcon,
+  SnowflakeIcon,
+} from '../components/icons';
 import { IconButton } from '../components/IconButton';
 import { Progress } from '../components/Progress';
 import { Screen } from '../components/Screen';
@@ -11,7 +21,10 @@ import { SnowGround } from '../decor/Hills';
 import { RunningReindeer } from '../decor/RunningReindeer';
 import { Snowfall } from '../decor/Snowfall';
 import { SwingingSanta } from '../decor/SwingingSanta';
+import { loadPhotoFile } from '../lib/image/normalize';
+import { useBitmapUrl } from '../lib/image/useBitmapUrl';
 import { useReducedMotion } from '../lib/motion';
+import { useMusic } from '../features/music/useMusic';
 import type { SnowGlobeHandle } from '../features/globe/SnowGlobe';
 import { listenForShake, requestMotionPermission } from '../features/globe/shake';
 
@@ -29,6 +42,11 @@ const CREST = 'var(--globe-crest)';
 export function Globe() {
   const go = useFlow((s) => s.go);
   const face = useFlow((s) => s.face) ?? null;
+  const background = useFlow((s) => s.background) ?? null;
+  const setBackground = useFlow((s) => s.setBackground);
+  const faceUrl = useBitmapUrl(face);
+  const music = useMusic();
+  const bgInput = useRef<HTMLInputElement>(null);
   const reduced = useReducedMotion();
   const [toast, setToast] = useState<string | null>(null);
   const [wobble, setWobble] = useState(false);
@@ -47,7 +65,8 @@ export function Globe() {
   const prepare = useCallback(() => {
     const p = loadExport().then((m) => {
       mods.current = m;
-      return m[0].composeCard(face, globeRef.current?.snapshot() ?? []);
+      // Read the backdrop at render time, so a change made right before is included.
+      return m[0].composeCard(face, globeRef.current?.snapshot() ?? [], useFlow.getState().background ?? null);
     });
     card.current = p;
     p.catch(() => {
@@ -91,6 +110,36 @@ export function Globe() {
     }
   };
 
+  const onBackgroundButton = () => {
+    if (background) {
+      setBackground(undefined);
+      prepare();
+      setToast('Đã bỏ ảnh nền');
+    } else {
+      bgInput.current?.click();
+    }
+  };
+
+  const onBackgroundFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const runId = useFlow.getState().runId;
+    try {
+      const bmp = await loadPhotoFile(file);
+      // The user left the globe ("Làm lại") meanwhile: drop it.
+      if (useFlow.getState().runId !== runId) {
+        bmp.close();
+        return;
+      }
+      setBackground(bmp);
+      prepare();
+      setToast('Đã đổi ảnh nền');
+    } catch {
+      setToast('Không mở được ảnh này');
+    }
+  };
+
   const onSave = async () => {
     const got = await getCard();
     if (!got) return;
@@ -109,12 +158,30 @@ export function Globe() {
 
   return (
     <Screen label="Bước 3: quả cầu tuyết">
+      {background && (
+        <>
+          <BitmapCover bitmap={background} />
+          {/* Navy wash keeps the title and buttons legible on any photo. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-night-950/60 via-night-950/25 to-night-950/50"
+          />
+        </>
+      )}
       <Snowfall count={30} seed={3} />
       <Garland />
-      <SwingingSanta size="md" className="right-[18px]" />
+      <SwingingSanta size="md" className="right-[18px]" faceUrl={faceUrl} />
       <SnowGround crest={CREST} />
-      <RunningReindeer width={110} restX={30} crest={CREST} duration={15} />
-      <RunningReindeer width={76} restX={230} delay={-7.5} opacity={0.85} crest={CREST} duration={15} />
+      <RunningReindeer width={110} restX={30} crest={CREST} duration={15} faceUrl={faceUrl} />
+      <RunningReindeer
+        width={76}
+        restX={230}
+        delay={-7.5}
+        opacity={0.85}
+        crest={CREST}
+        duration={15}
+        faceUrl={faceUrl}
+      />
 
       <div className="relative z-10 flex flex-1 flex-col px-6 pb-[calc(32px+var(--safe-bottom))] pt-[calc(60px+var(--safe-top))] short:pb-[calc(16px+var(--safe-bottom))] short:pt-[calc(40px+var(--safe-top))]">
         <div className="flex w-[250px] max-w-[calc(100%-84px)] items-center gap-3.5">
@@ -159,6 +226,33 @@ export function Globe() {
               NOEL 2026
             </text>
           </svg>
+          <button
+            type="button"
+            aria-label={music.on ? 'Tắt nhạc' : 'Bật nhạc'}
+            aria-pressed={music.on}
+            onClick={music.toggle}
+            className="absolute left-[-12px] top-[4px] flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-night-800/90 text-cream-50 shadow-[0_6px_16px_rgba(0,0,0,.3)] active:brightness-110"
+          >
+            {music.on ? <MusicIcon size={20} /> : <MusicOffIcon size={20} />}
+          </button>
+          <button
+            type="button"
+            aria-label={background ? 'Bỏ ảnh nền' : 'Chọn ảnh nền'}
+            onClick={onBackgroundButton}
+            className="absolute bottom-[56px] left-[-15px] flex h-[60px] w-[60px] flex-col items-center justify-center rounded-full border border-white/15 bg-night-800/90 text-[11px] font-bold text-cream-50 shadow-[0_8px_20px_rgba(0,0,0,.35)] active:brightness-110"
+          >
+            <GalleryIcon size={22} />
+            <span aria-hidden="true">{background ? 'Bỏ nền' : 'Nền'}</span>
+          </button>
+          <input
+            ref={bgInput}
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(e) => void onBackgroundFile(e)}
+          />
           <button
             type="button"
             aria-label="Lắc tuyết"

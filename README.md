@@ -43,6 +43,9 @@ format changed, and re-run the app end to end.
 - Images live only in memory (`ImageBitmap`, `Blob`, short-lived object URLs). Nothing is written to
   localStorage, IndexedDB or the Cache API. Arriving at the welcome/photo step, tapping "Chọn ảnh khác"
   or "Làm lại" closes every bitmap (`bitmap.close()`); download object URLs are revoked right after the click.
+- The optional backdrop photo (globe step, "Nền") gets the same treatment: decoded to an in-memory
+  bitmap, painted on a canvas, closed on "Bỏ nền"/"Làm lại". The face shown on Santa and the reindeer
+  is a `blob:` URL of the in-memory face, revoked when leaving the globe step.
 - Strict CSP in `vercel.json`, exactly as specified (MediaPipe needed no extra directive):
   `default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src 'self' blob:`
 - MediaPipe 1.4 can look its wasm/model files up in the experimental Cross-Origin Storage API (by
@@ -56,6 +59,17 @@ format changed, and re-run the app end to end.
 3. Cloudflare DNS for `oxpro.site`: `CNAME noel → cname.vercel-dns.com`, **proxy OFF (DNS only, grey cloud)**,
    so Vercel can issue the TLS certificate and serve the headers itself.
 4. Check `https://noel.oxpro.site` loads, the camera works (HTTPS), and the response has the CSP header.
+
+## Music
+
+The globe step plays background music. For now it is a **placeholder**: the chorus of "Jingle Bells"
+(public domain, 1857) synthesised live with Web Audio (`src/features/music/`), so there is no audio file
+and nothing to license. It starts on its own where the browser allows it, otherwise on the first tap;
+the ♪ button turns it off/on, and it pauses while the tab is hidden.
+
+To use a real track: put it in `public/audio/` (e.g. `public/audio/noel.mp3`) and set
+`MUSIC_URL = '/audio/noel.mp3'` in `src/features/music/player.ts`. It is served from our own origin, so
+the CSP (`media-src 'self'`) needs no change. Use a track you have the rights to.
 
 ## How it works
 
@@ -111,6 +125,10 @@ src/
   elsewhere it downloads `thiep-noel-2026.png`.
 - **Layout tiers.** Designed at 390×844. ≤ 820px tall: tighter spacing, bauble 200px, globe 240px.
   ≤ 720px (e.g. 360×640): bauble 156px, globe 200px, village hidden. Desktop: centred 430px column.
+- **Characters with the user's face.** Santa and the reindeer are SVG layers in
+  `src/decor/characters.ts`, shared by the animated decor and the PNG export (drawn from a `data:` SVG,
+  which the CSP allows), so both always match. The face is a circle between the layers (under the hat
+  brim / between the ears), mirrored when a reindeer runs back.
 - **Fonts** are preloaded and applied from JS (`display=swap`) so they do not block first paint; the CSP
   forbids the inline `onload` trick.
 

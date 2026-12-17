@@ -20,6 +20,8 @@ export interface FlowState {
   cutout?: ImageBitmap;
   /** Final 512×512 face for the globe, composed from zoom/pan when leaving the crop step. */
   face?: ImageBitmap;
+  /** Optional backdrop photo chosen on the globe step (≤ 1280px). Memory only. */
+  background?: ImageBitmap;
   zoom: number;
   /** Pan offset as a fraction of the bauble diameter. */
   offset: Offset;
@@ -34,6 +36,8 @@ export interface FlowState {
   go(step: Step): void;
   setZoom(zoom: number): void;
   setOffset(offset: Offset): void;
+  /** Replaces the backdrop photo (closing the previous one); undefined removes it. */
+  setBackground(bitmap?: ImageBitmap): void;
   /** Drops every image, closing bitmaps so their memory is freed right away. */
   reset(): void;
 }
@@ -43,6 +47,7 @@ const initialImageState = {
   faceBox: undefined,
   cutout: undefined,
   face: undefined,
+  background: undefined,
   zoom: ZOOM_DEFAULT,
   offset: { x: 0, y: 0 },
   error: undefined,
@@ -65,7 +70,7 @@ export const useFlow = create<FlowState>()((set, get) => ({
   go: (step) => {
     const s = get();
     // Keep an inline camera error on the photo step; anything else is per-attempt.
-    if (IMAGE_FREE.has(step) && (s.source || s.cutout || s.face || s.step !== step)) {
+    if (IMAGE_FREE.has(step) && (s.source || s.cutout || s.face || s.background || s.step !== step)) {
       const keepError = step === 'photo' && s.step === 'photo' ? s.error : undefined;
       get().reset();
       set({ step, error: keepError });
@@ -75,9 +80,14 @@ export const useFlow = create<FlowState>()((set, get) => ({
   },
   setZoom: (zoom) => set({ zoom: clampZoom(zoom) }),
   setOffset: (offset) => set({ offset }),
+  setBackground: (bitmap) => {
+    const old = get().background;
+    if (old && old !== bitmap) old.close();
+    set({ background: bitmap });
+  },
   reset: () => {
-    const { source, cutout, face, runId } = get();
-    closeBitmaps(source, cutout, face);
+    const { source, cutout, face, background, runId } = get();
+    closeBitmaps(source, cutout, face, background);
     set({ ...initialImageState, runId: runId + 1 });
   },
 }));

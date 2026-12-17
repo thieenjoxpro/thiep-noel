@@ -1,4 +1,18 @@
+import {
+  DEER,
+  DEER_FACE,
+  DEER_VIEWBOX,
+  deerMarkup,
+  FACE_FILL,
+  type FaceSlot,
+  SANTA,
+  SANTA_FACE,
+  SANTA_VIEWBOX,
+  santaMarkup,
+  svgDocument,
+} from '../../decor/characters';
 import { type AnyContext2D, context2d, makeCanvas, toBlob } from '../../lib/image/canvas';
+import { coverRect } from '../../lib/image/cover';
 import { mulberry32 } from '../../lib/random';
 import type { Particle } from '../globe/particles';
 import { createGlobeRenderer } from '../globe/renderer';
@@ -31,6 +45,106 @@ function drawSky(ctx: AnyContext2D) {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+}
+
+/** The user's backdrop photo, cropped to fill, under a navy wash so texts stay legible. */
+function drawBackdrop(ctx: AnyContext2D, bg: ImageBitmap) {
+  const r = coverRect(bg.width, bg.height, CARD_W, CARD_H);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bg, r.sx, r.sy, r.sw, r.sh, 0, 0, CARD_W, CARD_H);
+  const g = ctx.createLinearGradient(0, 0, 0, CARD_H);
+  g.addColorStop(0, 'rgba(6,20,42,.62)');
+  g.addColorStop(0.35, 'rgba(6,20,42,.28)');
+  g.addColorStop(1, 'rgba(6,20,42,.45)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
+}
+
+/** Decodes constant SVG markup (data: URL, allowed by the CSP's img-src). */
+async function svgImage(inner: string, w: number, h: number): Promise<HTMLImageElement> {
+  const img = new Image();
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgDocument(inner, w, h))}`;
+  await img.decode();
+  return img;
+}
+
+interface Character {
+  below: HTMLImageElement;
+  above: HTMLImageElement | null;
+  view: { w: number; h: number };
+  slot: FaceSlot;
+}
+
+async function loadCharacters(withFace: boolean): Promise<{ santa: Character; deer: Character }> {
+  const [santaBelow, santaAbove, deerBelow, deerAbove] = await Promise.all([
+    svgImage(santaMarkup(withFace), SANTA_VIEWBOX.w, SANTA_VIEWBOX.h),
+    withFace ? svgImage(SANTA.faceTop, SANTA_VIEWBOX.w, SANTA_VIEWBOX.h) : null,
+    svgImage(deerMarkup(withFace), DEER_VIEWBOX.w, DEER_VIEWBOX.h),
+    withFace ? svgImage(DEER.faceTop, DEER_VIEWBOX.w, DEER_VIEWBOX.h) : null,
+  ]);
+  return {
+    santa: { below: santaBelow, above: santaAbove, view: SANTA_VIEWBOX, slot: SANTA_FACE },
+    deer: { below: deerBelow, above: deerAbove, view: DEER_VIEWBOX, slot: DEER_FACE },
+  };
+}
+
+/** Draws a character `w` px wide at (x, y); the face (if any) goes between its layers. */
+function drawCharacter(
+  ctx: AnyContext2D,
+  c: Character,
+  face: ImageBitmap | null,
+  x: number,
+  y: number,
+  w: number,
+  mirror = false,
+) {
+  const k = w / c.view.w;
+  ctx.save();
+  ctx.translate(mirror ? x + w : x, y);
+  ctx.scale(mirror ? -k : k, k);
+  ctx.drawImage(c.below, 0, 0, c.view.w, c.view.h);
+  if (face && c.above) {
+    const { cx, cy, r } = c.slot;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = FACE_FILL;
+    ctx.fill();
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(face, cx - r, cy - r, r * 2, r * 2);
+    ctx.restore();
+    ctx.drawImage(c.above, 0, 0, c.view.w, c.view.h);
+  }
+  ctx.restore();
+}
+
+/** Santa hanging on the right of the globe, a reindeer on the snow on each side. */
+async function drawCharacters(ctx: AnyContext2D, face: ImageBitmap | null) {
+  let chars: Awaited<ReturnType<typeof loadCharacters>>;
+  try {
+    chars = await loadCharacters(face !== null);
+  } catch {
+    return; // SVG decode unsupported: the card still has the globe.
+  }
+  // Clear of the title (ends ≈ x 890) and of the globe (its edge is ≈ x 910 at Santa's feet).
+  const santaW = 190;
+  const santaX = 880;
+  const santaY = 330;
+  ctx.strokeStyle = '#C9A36B';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(santaX + santaW / 2, 60);
+  ctx.lineTo(santaX + santaW / 2, santaY + 4);
+  ctx.stroke();
+  drawCharacter(ctx, chars.santa, face, santaX, santaY, santaW);
+
+  // Hooves sit at 90% of the deer's height, sunk a little into the snow (crest ≈ 1200).
+  const deerW = 220;
+  const deerH = (deerW * DEER_VIEWBOX.h) / DEER_VIEWBOX.w;
+  const deerY = 1222 - deerH * 0.9;
+  drawCharacter(ctx, chars.deer, face, -20, deerY, deerW);
+  drawCharacter(ctx, chars.deer, face, 870, deerY, deerW, true);
 }
 
 function drawGarland(ctx: AnyContext2D) {
@@ -129,11 +243,16 @@ async function fontsReady(): Promise<void> {
 }
 
 /** Renders the 1080×1350 (4:5) card to a PNG blob (§9). Image data stays in memory. */
-export async function composeCard(face: ImageBitmap | null, particles: readonly Particle[]): Promise<Blob> {
+export async function composeCard(
+  face: ImageBitmap | null,
+  particles: readonly Particle[],
+  background: ImageBitmap | null = null,
+): Promise<Blob> {
   await fontsReady();
   const canvas = makeCanvas(CARD_W, CARD_H);
   const ctx = context2d(canvas);
-  drawSky(ctx);
+  if (background) drawBackdrop(ctx, background);
+  else drawSky(ctx);
   drawGarland(ctx);
   drawGround(ctx);
   drawTexts(ctx);
@@ -143,6 +262,7 @@ export async function composeCard(face: ImageBitmap | null, particles: readonly 
   ctx.ellipse(CARD_W / 2, GLOBE_Y + GLOBE + 100, 420, 40, 0, 0, Math.PI * 2);
   ctx.fill();
   drawBase(ctx);
+  await drawCharacters(ctx, face);
   createGlobeRenderer(GLOBE, face).draw(ctx, particles, GLOBE_X, GLOBE_Y);
   return toBlob(canvas, 'image/png');
 }
