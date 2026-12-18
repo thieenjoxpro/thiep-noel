@@ -129,7 +129,7 @@ describe('flow', () => {
     await userEvent.click(screen.getByRole('button', { name: /Nhập đoàn/ }));
     expect(await screen.findByRole('heading', { name: 'Cả phòng chào bạn!' })).toBeInTheDocument();
     expect(screen.getByText('Bạn đây!')).toBeInTheDocument();
-    expect(screen.getByText(/19 chú lùn Noel/)).toBeInTheDocument();
+    expect(screen.getByText(/20 chú lùn Noel/)).toBeInTheDocument();
     act(() => window.history.back());
     await waitFor(() => expect(screen.getByText('Đã tìm thấy khuôn mặt')).toBeInTheDocument());
   });
@@ -138,7 +138,7 @@ describe('flow', () => {
     useFlow.setState({ step: 'team', face: fakeBitmap() });
     const { container } = render(<App />);
     const srcs = Array.from(container.querySelectorAll('img')).map((i) => i.getAttribute('src'));
-    expect(srcs.filter((s) => s?.startsWith('/team/'))).toHaveLength(18);
+    expect(srcs.filter((s) => s?.startsWith('/team/'))).toHaveLength(19);
   });
 
   it('team "Lưu ảnh cả đội" saves the team card', async () => {

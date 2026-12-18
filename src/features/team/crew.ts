@@ -40,6 +40,7 @@ export const CREW: readonly Member[] = [
   { id: 'p15', src: photo(15), roam: 'roamC', x: 100, y: 40, k: 0.68, z: 13, dur: 8.4, delay: -3.2, hopDelay: -0.3 },
   { id: 'p16', src: photo(16), roam: 'spin', x: 310, y: 214, k: 0.92, z: 18, dur: 3.6, delay: -2, hopDelay: 0 },
   { id: 'p17', src: photo(17), roam: 'trip', x: 120, y: 248, k: 0.94, z: 19, dur: 6.8, delay: -2.6, hopDelay: -0.1 },
+  { id: 'p18', src: photo(18), roam: 'roamB', x: 90, y: 160, k: 0.84, z: 16, dur: 5.6, delay: -2.2, hopDelay: -0.2 },
 ];
 
 /** The user's own runner, centre stage (design x 150, y 520 → 230 in the crowd area). */
