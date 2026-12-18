@@ -1,0 +1,400 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Layout constants, overridden for short screens.
+ * --crest: distance of the snow-hill crest from the bottom of the screen.
+ * --bauble: diameter of the bauble ring.
+ */
+:root {
+  --column: min(100vw, 430px);
+  --bauble: 232px;
+  --welcome-crest: 184px;
+  --deer-scale: 1;
+  /* Team screen: where the crowd starts and how much it shrinks. */
+  --crowd-top: 290px;
+  --crowd-k: 1;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+/* Mid-height phones (e.g. 412×732, 390×760). Spacing tightens via Tailwind's `short:` (≤ 820px). */
+@media (max-height: 820px) {
+  :root {
+    --bauble: 200px;
+    --welcome-crest: 160px;
+    --deer-scale: 0.85;
+    --crowd-top: 262px;
+    --crowd-k: 0.9;
+  }
+}
+
+@media (max-height: 720px) {
+  :root {
+    --bauble: 156px;
+    --welcome-crest: 142px;
+    --deer-scale: 0.75;
+    --crowd-top: 236px;
+    --crowd-k: 0.74;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-night-950 font-sans text-cream-50 antialiased;
+    margin: 0;
+  }
+  :focus-visible {
+    outline: 3px solid #f2c14e;
+    outline-offset: 3px;
+  }
+  h1,
+  .balance {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .title-script {
+    @apply font-script font-normal text-gold-400;
+    text-shadow: 0 2px 18px rgba(242, 193, 78, 0.35);
+  }
+  .glass {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* ---------- Decor animations (§6). Transform/opacity only. ---------- */
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes snowfall {
+  from {
+    transform: translateY(-20px);
+  }
+  to {
+    transform: translateY(calc(100vh + 20px));
+  }
+}
+@keyframes swing {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes swing-big {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+@keyframes kick {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+/* The flip happens off-screen. Width is the phone column, not the whole desktop viewport. */
+@keyframes run {
+  0% {
+    transform: translateX(-150px) scaleX(1);
+  }
+  46% {
+    transform: translateX(calc(var(--column) + 20px)) scaleX(1);
+  }
+  50% {
+    transform: translateX(calc(var(--column) + 20px)) scaleX(-1);
+  }
+  96% {
+    transform: translateX(-150px) scaleX(-1);
+  }
+  100% {
+    transform: translateX(-150px) scaleX(1);
+  }
+}
+@keyframes hop {
+  to {
+    transform: translateY(-7px);
+  }
+}
+@keyframes leg {
+  from {
+    transform: rotate(-24deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
+@keyframes wobble {
+  25% {
+    transform: rotate(-3deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+
+.anim-twinkle {
+  animation: twinkle 1.6s ease-in-out infinite;
+}
+.anim-snowfall {
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.anim-swing {
+  animation: swing var(--swing-dur, 2.6s) ease-in-out infinite alternate;
+}
+.anim-swing-big {
+  animation: swing-big 0.75s ease-in-out 2 alternate;
+}
+.anim-kick {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: kick var(--kick-dur, 1.3s) ease-in-out infinite alternate;
+}
+.anim-sway {
+  animation: sway 3.2s ease-in-out infinite alternate;
+}
+.anim-run {
+  animation: run var(--run-dur, 16s) linear infinite;
+}
+.anim-hop {
+  animation: hop 0.3s ease-in-out infinite alternate;
+}
+.anim-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: leg 0.3s ease-in-out infinite alternate;
+}
+.anim-leg-late {
+  animation-delay: -0.3s;
+}
+.anim-wobble {
+  animation: wobble 0.3s ease-in-out;
+}
+
+/*
+ * Belt and braces: components already drop the animation classes when the
+ * user prefers reduced motion (see useReducedMotion), this catches anything else.
+ * Every element's base style is its resting pose.
+ */
+@media (prefers-reduced-motion: reduce) {
+  [class*='anim-'] {
+    animation: none !important;
+  }
+}
+
+/* Processing overlay shimmer: a light band sweeping across the bauble. */
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.anim-shimmer {
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 248, 236, 0.18) 50%, transparent 80%);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* ---------- Gift, team and fortune screens ---------- */
+
+@keyframes jig {
+  from {
+    transform: rotate(calc(var(--a) * -1));
+  }
+  to {
+    transform: rotate(var(--a));
+  }
+}
+@keyframes pop {
+  to {
+    transform: translateY(-10px);
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-40px) rotate(0);
+  }
+  to {
+    transform: translateY(calc(100vh + 40px)) rotate(540deg);
+  }
+}
+.anim-jig0,
+.anim-jig1,
+.anim-jig2 {
+  transform-origin: 50% 95%;
+  animation: jig var(--jig-dur) ease-in-out infinite alternate;
+}
+.anim-jig0 {
+  --a: 2deg;
+  --jig-dur: 1.4s;
+}
+.anim-jig1 {
+  --a: 5deg;
+  --jig-dur: 0.4s;
+}
+.anim-jig2 {
+  --a: 9deg;
+  --jig-dur: 0.14s;
+}
+.anim-pop {
+  animation: pop 0.7s ease-in-out infinite alternate;
+}
+.anim-confetti {
+  animation: drop 4s linear infinite;
+}
+
+@keyframes roamA {
+  from {
+    transform: translateX(-80px);
+  }
+  to {
+    transform: translateX(80px);
+  }
+}
+@keyframes roamB {
+  0% {
+    transform: translate(60px, 0);
+  }
+  50% {
+    transform: translate(-70px, 20px);
+  }
+  100% {
+    transform: translate(30px, -16px);
+  }
+}
+@keyframes roamC {
+  0% {
+    transform: translate(-120px, 0);
+  }
+  25% {
+    transform: translate(-60px, -24px);
+  }
+  50% {
+    transform: translate(0, 0);
+  }
+  75% {
+    transform: translate(60px, -24px);
+  }
+  100% {
+    transform: translate(120px, 0);
+  }
+}
+@keyframes trip {
+  0% {
+    transform: translateX(-90px) rotate(0);
+  }
+  50% {
+    transform: translateX(60px) rotate(0);
+  }
+  56%,
+  76% {
+    transform: translateX(76px) translateY(14px) rotate(84deg);
+  }
+  84% {
+    transform: translateX(76px) rotate(0);
+  }
+  100% {
+    transform: translateX(-90px) rotate(0);
+  }
+}
+@keyframes spin {
+  from {
+    transform: translateX(70px) rotate(0);
+  }
+  to {
+    transform: translateX(-70px) rotate(-720deg);
+  }
+}
+@keyframes legs {
+  from {
+    transform: rotate(-28deg);
+  }
+  to {
+    transform: rotate(28deg);
+  }
+}
+@keyframes cheer {
+  to {
+    transform: translateY(-12px) scale(1.04);
+  }
+}
+.anim-roamA {
+  animation: roamA ease-in-out infinite alternate;
+}
+.anim-roamB {
+  animation: roamB ease-in-out infinite alternate;
+}
+.anim-roamC {
+  animation: roamC linear infinite alternate;
+}
+.anim-trip {
+  animation: trip ease-in-out infinite;
+}
+.anim-spin {
+  animation: spin ease-in-out infinite alternate;
+}
+.anim-legs {
+  animation: legs 0.25s ease-in-out infinite alternate;
+}
+.anim-legs-late {
+  animation-delay: -0.25s;
+}
+.anim-cheer {
+  animation: cheer 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes tube-shake {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(40px);
+  }
+}
+@keyframes card-in {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+.anim-tube-shake {
+  transform-origin: 50% 100%;
+  animation: tube-shake 0.09s ease-in-out infinite alternate;
+}
+.anim-rise {
+  animation: rise 0.5s ease-out both;
+}
+.anim-card-in {
+  animation: card-in 0.45s ease-out both;
+}
