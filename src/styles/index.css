@@ -10,10 +10,11 @@
 :root {
   --column: min(100vw, 430px);
   --bauble: 232px;
-  --globe: 280px;
   --welcome-crest: 184px;
-  --globe-crest: 248px;
   --deer-scale: 1;
+  /* Team screen: where the crowd starts and how much it shrinks. */
+  --crowd-top: 290px;
+  --crowd-k: 1;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
 }
@@ -22,20 +23,20 @@
 @media (max-height: 820px) {
   :root {
     --bauble: 200px;
-    --globe: 240px;
     --welcome-crest: 160px;
-    --globe-crest: 204px;
     --deer-scale: 0.85;
+    --crowd-top: 262px;
+    --crowd-k: 0.9;
   }
 }
 
 @media (max-height: 720px) {
   :root {
     --bauble: 156px;
-    --globe: 200px;
     --welcome-crest: 142px;
-    --globe-crest: 180px;
     --deer-scale: 0.75;
+    --crowd-top: 236px;
+    --crowd-k: 0.74;
   }
 }
 
@@ -218,4 +219,182 @@
 .anim-shimmer {
   background: linear-gradient(100deg, transparent 20%, rgba(255, 248, 236, 0.18) 50%, transparent 80%);
   animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* ---------- Gift, team and fortune screens ---------- */
+
+@keyframes jig {
+  from {
+    transform: rotate(calc(var(--a) * -1));
+  }
+  to {
+    transform: rotate(var(--a));
+  }
+}
+@keyframes pop {
+  to {
+    transform: translateY(-10px);
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-40px) rotate(0);
+  }
+  to {
+    transform: translateY(calc(100vh + 40px)) rotate(540deg);
+  }
+}
+.anim-jig0,
+.anim-jig1,
+.anim-jig2 {
+  transform-origin: 50% 95%;
+  animation: jig var(--jig-dur) ease-in-out infinite alternate;
+}
+.anim-jig0 {
+  --a: 2deg;
+  --jig-dur: 1.4s;
+}
+.anim-jig1 {
+  --a: 5deg;
+  --jig-dur: 0.4s;
+}
+.anim-jig2 {
+  --a: 9deg;
+  --jig-dur: 0.14s;
+}
+.anim-pop {
+  animation: pop 0.7s ease-in-out infinite alternate;
+}
+.anim-confetti {
+  animation: drop 4s linear infinite;
+}
+
+@keyframes roamA {
+  from {
+    transform: translateX(-80px);
+  }
+  to {
+    transform: translateX(80px);
+  }
+}
+@keyframes roamB {
+  0% {
+    transform: translate(60px, 0);
+  }
+  50% {
+    transform: translate(-70px, 20px);
+  }
+  100% {
+    transform: translate(30px, -16px);
+  }
+}
+@keyframes roamC {
+  0% {
+    transform: translate(-120px, 0);
+  }
+  25% {
+    transform: translate(-60px, -24px);
+  }
+  50% {
+    transform: translate(0, 0);
+  }
+  75% {
+    transform: translate(60px, -24px);
+  }
+  100% {
+    transform: translate(120px, 0);
+  }
+}
+@keyframes trip {
+  0% {
+    transform: translateX(-90px) rotate(0);
+  }
+  50% {
+    transform: translateX(60px) rotate(0);
+  }
+  56%,
+  76% {
+    transform: translateX(76px) translateY(14px) rotate(84deg);
+  }
+  84% {
+    transform: translateX(76px) rotate(0);
+  }
+  100% {
+    transform: translateX(-90px) rotate(0);
+  }
+}
+@keyframes spin {
+  from {
+    transform: translateX(70px) rotate(0);
+  }
+  to {
+    transform: translateX(-70px) rotate(-720deg);
+  }
+}
+@keyframes legs {
+  from {
+    transform: rotate(-28deg);
+  }
+  to {
+    transform: rotate(28deg);
+  }
+}
+@keyframes cheer {
+  to {
+    transform: translateY(-12px) scale(1.04);
+  }
+}
+.anim-roamA {
+  animation: roamA ease-in-out infinite alternate;
+}
+.anim-roamB {
+  animation: roamB ease-in-out infinite alternate;
+}
+.anim-roamC {
+  animation: roamC linear infinite alternate;
+}
+.anim-trip {
+  animation: trip ease-in-out infinite;
+}
+.anim-spin {
+  animation: spin ease-in-out infinite alternate;
+}
+.anim-legs {
+  animation: legs 0.25s ease-in-out infinite alternate;
+}
+.anim-legs-late {
+  animation-delay: -0.25s;
+}
+.anim-cheer {
+  animation: cheer 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes tube-shake {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(40px);
+  }
+}
+@keyframes card-in {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+.anim-tube-shake {
+  transform-origin: 50% 100%;
+  animation: tube-shake 0.09s ease-in-out infinite alternate;
+}
+.anim-rise {
+  animation: rise 0.5s ease-out both;
+}
+.anim-card-in {
+  animation: card-in 0.45s ease-out both;
 }

@@ -14,7 +14,7 @@ document.head.appendChild(fontLink);
 // Dev-only: open a screen directly with ?step=crop etc. for design review.
 if (import.meta.env.DEV) {
   const step = new URLSearchParams(window.location.search).get('step');
-  const steps: readonly Step[] = ['welcome', 'photo', 'crop', 'manualCrop', 'globe'];
+  const steps: readonly Step[] = ['welcome', 'photo', 'crop', 'manualCrop', 'team', 'fortune'];
   if (step && (steps as readonly string[]).includes(step)) useFlow.setState({ step: step as Step });
 }
 

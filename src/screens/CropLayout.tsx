@@ -28,7 +28,7 @@ const COPY = {
 
 const ZOOM_STEP = 0.1;
 
-/** Step 2/3. Shared by Crop (auto cutout) and ManualCrop (no face found). */
+/** Step 2/4. Shared by Crop (auto cutout) and ManualCrop (no face found). */
 export function CropLayout({ mode }: Props) {
   const zoom = useFlow((s) => s.zoom);
   const offset = useFlow((s) => s.offset);
@@ -55,7 +55,7 @@ export function CropLayout({ mode }: Props) {
       if (useFlow.getState().runId !== runId) return face.close();
       useFlow.getState().face?.close();
       useFlow.setState({ face });
-      go('globe');
+      go('team');
     } finally {
       setBusy(false);
     }
@@ -119,7 +119,7 @@ export function CropLayout({ mode }: Props) {
 
       <div className="flex flex-col gap-3">
         <Button onClick={() => void place()} disabled={!content || busy} iconAfter={<ArrowRightIcon size={20} />}>
-          Đặt vào quả cầu
+          Nhập đoàn
         </Button>
         <Button variant="secondary" onClick={() => go('photo')}>
           Chọn ảnh khác

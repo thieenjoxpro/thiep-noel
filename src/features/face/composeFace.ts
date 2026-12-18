@@ -6,7 +6,7 @@ export const FACE_SIZE = 512;
 
 /**
  * Bakes the crop-screen view (zoom/pan only changed a transform until now) into
- * the 512×512 face used by the globe and the export. Clipped to the bauble circle;
+ * the 512×512 face used by the team and fortune screens and their cards. Clipped to the bauble circle;
  * manual mode also gets the 12px-feathered oval mask (§5.5).
  */
 export async function composeFace(

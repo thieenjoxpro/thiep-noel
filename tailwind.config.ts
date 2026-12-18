@@ -38,6 +38,8 @@ export default {
       screens: {
         // Shorter-than-design phones (design is 390×844): tighter vertical rhythm.
         short: { raw: '(max-height: 820px)' },
+        // Small phones (e.g. 360×640): drop secondary copy where space is tight.
+        tiny: { raw: '(max-height: 720px)' },
       },
     },
   },

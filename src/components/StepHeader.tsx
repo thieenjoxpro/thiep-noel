@@ -1,9 +1,10 @@
+import type { StepNo } from './Progress';
 import { ChevronLeftIcon } from './icons';
 import { IconButton } from './IconButton';
 import { Progress } from './Progress';
 
 interface Props {
-  step: 1 | 2 | 3;
+  step: StepNo;
   onBack(): void;
 }
 

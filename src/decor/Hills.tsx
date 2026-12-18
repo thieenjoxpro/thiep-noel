@@ -8,14 +8,3 @@ export function SnowGround({ crest }: { crest: string }) {
     />
   );
 }
-
-/** Dark far hill behind the village. */
-export function FarHill({ crest }: { crest: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute left-1/2 h-[300px] w-[590px] -translate-x-1/2 rounded-[50%] bg-[#18385A]"
-      style={{ bottom: `calc(${crest} + 60px - 300px)` }}
-    />
-  );
-}

@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { useAnim } from '../lib/motion';
-import { DEER, DEER_FACE } from './characters';
-import { FaceDisc } from './FaceDisc';
+import { DEER } from './characters';
 
 interface Props {
   /** Rendered width in px; height is width × 100/130. */
@@ -14,8 +13,6 @@ interface Props {
   crest: string;
   opacity?: number;
   duration?: number;
-  /** Object URL of the user's face; replaces the drawn head when set. */
-  faceUrl?: string | null;
 }
 
 /**
@@ -24,7 +21,7 @@ interface Props {
  * element's bottom edge. We sink them 10px into the snow so they never float on
  * the slightly curved hill crest near the screen edges.
  */
-export function RunningReindeer({ width, delay = 0, restX, crest, opacity = 1, duration = 16, faceUrl = null }: Props) {
+export function RunningReindeer({ width, delay = 0, restX, crest, opacity = 1, duration = 16 }: Props) {
   const anim = useAnim();
   const height = (width * 100) / 130;
   const hoofLift = height * 0.1;
@@ -51,18 +48,11 @@ export function RunningReindeer({ width, delay = 0, restX, crest, opacity = 1, d
           style={{ width: `calc(${width}px * var(--deer-scale))`, height: `calc(${height.toFixed(1)}px * var(--deer-scale))` }}
         >
           {/* Layers are constant markup from characters.ts, shared with the PNG export. */}
-          <g dangerouslySetInnerHTML={{ __html: faceUrl ? DEER.faceAntlers : DEER.antlers }} />
+          <g dangerouslySetInnerHTML={{ __html: DEER.antlers }} />
           <g className={anim('anim-leg anim-leg-late')} dangerouslySetInnerHTML={{ __html: DEER.legsBack }} />
           <g className={anim('anim-leg')} dangerouslySetInnerHTML={{ __html: DEER.legsFront }} />
           <g dangerouslySetInnerHTML={{ __html: DEER.body }} />
-          {faceUrl ? (
-            <>
-              <FaceDisc slot={DEER_FACE} href={faceUrl} />
-              <g dangerouslySetInnerHTML={{ __html: DEER.faceTop }} />
-            </>
-          ) : (
-            <g dangerouslySetInnerHTML={{ __html: DEER.head }} />
-          )}
+          <g dangerouslySetInnerHTML={{ __html: DEER.head }} />
         </svg>
       </div>
     </div>

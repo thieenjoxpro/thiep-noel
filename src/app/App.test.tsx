@@ -13,16 +13,20 @@ vi.mock('../lib/image/normalize', () => ({
   captureVideoFrame: vi.fn(async () => fakeBitmap(1280, 720)),
 }));
 vi.mock('../features/face/composeFace', () => ({ composeFace: vi.fn(async () => fakeBitmap()) }));
-const composeCard = vi.fn(async () => new Blob(['png'], { type: 'image/png' }));
+const png = () => new Blob(['png'], { type: 'image/png' });
+const composeTeamCard = vi.fn(async (_face: ImageBitmap | null) => png());
+const composeFortuneCard = vi.fn(async (_face: ImageBitmap | null, _f: unknown) => png());
 const saveImage = vi.fn(async (_b: Blob, _before?: () => void) => 'downloaded');
-const shareImage = vi.fn(async (_b: Blob, before?: () => void) => {
-  before?.();
-  return 'shared';
-});
-vi.mock('../features/export/compose', () => ({ composeCard: () => composeCard() }));
+vi.mock('../features/export/cards', () => ({
+  composeTeamCard: (f: ImageBitmap | null) => composeTeamCard(f),
+  composeFortuneCard: (f: ImageBitmap | null, x: unknown) => composeFortuneCard(f, x),
+}));
 vi.mock('../features/export/saveShare', () => ({
   saveImage: (b: Blob, f?: () => void) => saveImage(b, f),
-  shareImage: (b: Blob, f?: () => void) => shareImage(b, f),
+}));
+const play = vi.fn(async () => true);
+vi.mock('../features/music/player', () => ({
+  createMusicPlayer: () => ({ play: () => play(), stop: vi.fn(), dispose: vi.fn() }),
 }));
 
 const { App } = await import('./App');
@@ -30,11 +34,13 @@ const { useFlow } = await import('./store');
 
 beforeEach(() => {
   useFlow.getState().reset();
-  useFlow.setState({ step: 'welcome' });
+  useFlow.setState({ step: 'welcome', giftOpened: false, fortune: undefined });
   window.history.replaceState(null, '');
   processPhoto.mockReset();
   saveImage.mockClear();
-  shareImage.mockClear();
+  composeTeamCard.mockClear();
+  composeFortuneCard.mockClear();
+  play.mockClear();
 });
 
 const pickFile = async (container: HTMLElement) => {
@@ -46,13 +52,25 @@ const pickFile = async (container: HTMLElement) => {
 };
 
 describe('flow', () => {
-  it('Welcome → "Tạo thiệp của bạn" → Photo screen', async () => {
+  it('gift opens after three taps, starts the music, then "Vào gặp cả phòng" → Photo', async () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Giáng sinh an lành' })).toBeInTheDocument();
-    expect(screen.getByText('Ảnh chỉ xử lý trên máy bạn, không được lưu lại')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Tạo thiệp của bạn/ }));
-    expect(screen.getByRole('heading', { name: 'Chọn ảnh của bạn' })).toBeInTheDocument();
-    expect(screen.getByText('Bước 1/3')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Có quà cho bạn nè!' })).toBeInTheDocument();
+    const box = screen.getByRole('button', { name: 'Chạm để mở hộp quà' });
+    expect(screen.getByText('Chạm vào hộp quà 3 lần để mở')).toBeInTheDocument();
+    await userEvent.click(box);
+    expect(screen.getByText('Hộp đang rung... chạm tiếp!')).toBeInTheDocument();
+    await userEvent.click(box);
+    expect(screen.getByText('Sắp bung rồi, chạm thêm lần nữa!')).toBeInTheDocument();
+    expect(play).not.toHaveBeenCalled();
+    await userEvent.click(box);
+    expect(screen.getByRole('heading', { name: 'Ho ho ho!' })).toBeInTheDocument();
+    expect(screen.getByText('Gửi người may mắn bốc trúng quà của mình,')).toBeInTheDocument();
+    expect(screen.getByText('Ảnh của bạn chỉ xử lý trên máy, không lưu lại')).toBeInTheDocument();
+    expect(play).toHaveBeenCalledOnce();
+    expect(await screen.findByRole('button', { name: 'Tắt nhạc' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Vào gặp cả phòng/ }));
+    expect(screen.getByRole('heading', { name: 'Cho mặt bạn vào đội' })).toBeInTheDocument();
+    expect(screen.getByText('Bước 1/4')).toBeInTheDocument();
     expect(screen.getByText('Không lưu ảnh')).toBeInTheDocument();
   });
 
@@ -62,7 +80,7 @@ describe('flow', () => {
     const { container } = render(<App />);
     await pickFile(container);
     expect(await screen.findByText('Đã tìm thấy khuôn mặt')).toBeInTheDocument();
-    expect(screen.getByText('Bước 2/3')).toBeInTheDocument();
+    expect(screen.getByText('Bước 2/4')).toBeInTheDocument();
     expect(useFlow.getState().source).toBeDefined();
   });
 
@@ -102,43 +120,77 @@ describe('flow', () => {
     expect(useFlow.getState().error).toBe('camera-denied');
   });
 
-  it('crop → "Đặt vào quả cầu" → globe; browser Back returns to crop', async () => {
+  it('crop → "Nhập đoàn" → team; browser Back returns to crop', async () => {
     useFlow.setState({ step: 'crop', source: fakeBitmap(1000, 800), cutout: fakeBitmap() });
     render(<App />);
     expect(screen.getByLabelText('Phóng to')).toHaveValue('120');
     await userEvent.click(screen.getByRole('button', { name: 'Phóng to thêm' }));
     expect(useFlow.getState().zoom).toBeCloseTo(1.3);
-    await userEvent.click(screen.getByRole('button', { name: /Đặt vào quả cầu/ }));
-    expect(await screen.findByRole('heading', { name: 'Quả cầu của bạn' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Nhập đoàn/ }));
+    expect(await screen.findByRole('heading', { name: 'Cả phòng chào bạn!' })).toBeInTheDocument();
+    expect(screen.getByText('Bạn đây!')).toBeInTheDocument();
+    expect(screen.getByText(/19 chú lùn Noel/)).toBeInTheDocument();
     act(() => window.history.back());
     await waitFor(() => expect(screen.getByText('Đã tìm thấy khuôn mặt')).toBeInTheDocument());
   });
 
-  it('Globe "Lưu ảnh" saves and shows the toast', async () => {
-    useFlow.setState({ step: 'globe', face: fakeBitmap() });
+  it('team shows every colleague photo from /team/', () => {
+    useFlow.setState({ step: 'team', face: fakeBitmap() });
+    const { container } = render(<App />);
+    const srcs = Array.from(container.querySelectorAll('img')).map((i) => i.getAttribute('src'));
+    expect(srcs.filter((s) => s?.startsWith('/team/'))).toHaveLength(18);
+  });
+
+  it('team "Lưu ảnh cả đội" saves the team card', async () => {
+    const face = fakeBitmap();
+    useFlow.setState({ step: 'team', face });
     render(<App />);
-    await userEvent.click(screen.getByRole('button', { name: 'Lưu ảnh' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu ảnh cả đội' }));
     await waitFor(() => expect(saveImage).toHaveBeenCalledOnce());
-    expect(await screen.findByRole('status')).toHaveTextContent('Đã lưu ảnh vào máy');
+    expect(composeTeamCard).toHaveBeenCalledWith(face);
+    expect(await screen.findByRole('button', { name: 'Đã lưu ảnh cả đội' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Đã lưu ảnh vào máy');
   });
 
-  it('Globe "Chia sẻ" opens the share sheet with a toast', async () => {
-    useFlow.setState({ step: 'globe', face: fakeBitmap() });
-    render(<App />);
-    await userEvent.click(screen.getByRole('button', { name: 'Chia sẻ' }));
-    await waitFor(() => expect(shareImage).toHaveBeenCalledOnce());
-    expect(screen.getByRole('status')).toHaveTextContent('Đang mở menu chia sẻ');
+  it('fortune: tap the tube → a fortune after the shake, never the same twice; save the card', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      useFlow.setState({ step: 'fortune', face: fakeBitmap() });
+      render(<App />);
+      expect(screen.getByText('Bước 4/4')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Lưu thiệp và quẻ/ })).toBeDisabled();
+      await userEvent.click(screen.getByRole('button', { name: 'Lắc ống quẻ' }));
+      expect(screen.getByText('Đang lắc... lộc lộc lộc!')).toBeInTheDocument();
+      await act(async () => vi.advanceTimersByTime(1200));
+      const first = useFlow.getState().fortune;
+      expect(first).toBeDefined();
+      expect(screen.getByText(/^Quẻ số \d\d$/)).toBeInTheDocument();
+      expect(screen.getByText('Sức khoẻ')).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Lắc lại' }));
+      await act(async () => vi.advanceTimersByTime(1200));
+      expect(useFlow.getState().fortune).not.toBe(first);
+
+      await userEvent.click(screen.getByRole('button', { name: /Lưu thiệp và quẻ/ }));
+      await waitFor(() => expect(saveImage).toHaveBeenCalledOnce());
+      expect(composeFortuneCard).toHaveBeenCalled();
+      expect(await screen.findByRole('button', { name: /Đã lưu thiệp vào máy/ })).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Xem cả phòng' }));
+      expect(screen.getByRole('heading', { name: 'Cả phòng chào bạn!' })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
-  it('Globe "Làm lại" resets state, closes bitmaps and goes to Photo', async () => {
+  it('going back to Photo releases every image', async () => {
     const source = fakeBitmap(1000, 800);
     const cutout = fakeBitmap();
     const face = fakeBitmap();
-    useFlow.setState({ step: 'globe', source, cutout, face, zoom: 1.7 });
+    useFlow.setState({ step: 'team', source, cutout, face, zoom: 1.7 });
     render(<App />);
-    await userEvent.click(screen.getByRole('button', { name: 'Lắc tuyết' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Làm lại' }));
-    expect(screen.getByRole('heading', { name: 'Chọn ảnh của bạn' })).toBeInTheDocument();
+    act(() => useFlow.getState().go('photo'));
+    expect(screen.getByRole('heading', { name: 'Cho mặt bạn vào đội' })).toBeInTheDocument();
     expect(source.close).toHaveBeenCalled();
     expect(cutout.close).toHaveBeenCalled();
     expect(face.close).toHaveBeenCalled();
@@ -148,14 +200,14 @@ describe('flow', () => {
   });
 
   it('Back to a step whose images were released falls back to Photo', async () => {
+    useFlow.setState({ step: 'photo' });
     render(<App />);
-    await userEvent.click(screen.getByRole('button', { name: /Tạo thiệp/ }));
     act(() => {
-      window.history.pushState({ step: 'globe' }, '');
+      window.history.pushState({ step: 'team' }, '');
       window.history.pushState({ step: 'photo' }, '');
     });
     act(() => window.history.back());
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Chọn ảnh của bạn' })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Cho mặt bạn vào đội' })).toBeInTheDocument());
   });
 });
 
@@ -164,16 +216,19 @@ describe('reduced motion', () => {
     Array.from(root.querySelectorAll<Element>('*')).filter((el) =>
       (el.getAttribute('class') ?? '').split(/\s+/).some((c) => c.startsWith('anim-')),
     );
+  const STEPS = ['welcome', 'photo', 'team', 'fortune'] as const;
+  const setup = (step: (typeof STEPS)[number]) =>
+    useFlow.setState({ step, face: step === 'team' || step === 'fortune' ? fakeBitmap() : undefined, giftOpened: false });
 
-  it.each(['welcome', 'photo', 'globe'] as const)('%s: decor animates normally', (step) => {
-    useFlow.setState({ step });
+  it.each(STEPS)('%s: decor animates normally', (step) => {
+    setup(step);
     const { container } = render(<App />);
     expect(animated(container).length).toBeGreaterThan(0);
   });
 
-  it.each(['welcome', 'photo', 'globe'] as const)('%s: no running animation with reduce', (step) => {
+  it.each(STEPS)('%s: no running animation with reduce', (step) => {
     media.reducedMotion = true;
-    useFlow.setState({ step });
+    setup(step);
     const { container } = render(<App />);
     expect(animated(container)).toEqual([]);
     expect(container.querySelectorAll('[data-decor="flake"]').length).toBeGreaterThan(0);

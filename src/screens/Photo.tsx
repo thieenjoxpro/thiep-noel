@@ -38,10 +38,10 @@ export function Photo() {
   return (
     <StepScreen label="Bước 1: chọn ảnh" step={1}>
       <h1 className="mb-2 mt-[30px] text-[30px] font-bold leading-[1.25] short:mb-1 short:mt-3 short:text-[26px]">
-        Chọn ảnh của bạn
+        Cho mặt bạn vào đội
       </h1>
       <p className="balance m-0 text-base leading-[1.55] text-mist-200">
-        Khuôn mặt bạn sẽ được treo vào quả châu và đặt trong quả cầu tuyết.
+        Mặt bạn sẽ đội nón Noel và chạy loạn xạ cùng cả phòng.
       </p>
 
       <Bauble swaying={!live} className="mt-3.5 short:mt-1">

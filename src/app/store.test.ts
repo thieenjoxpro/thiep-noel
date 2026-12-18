@@ -27,24 +27,4 @@ describe('flow store', () => {
     expect(s.error).toBeUndefined();
     expect(s.zoom).toBe(ZOOM_DEFAULT);
   });
-
-  it('setBackground closes the replaced backdrop, and reset closes the current one', () => {
-    const first = fakeBitmap();
-    const second = fakeBitmap();
-    useFlow.getState().setBackground(first);
-    useFlow.getState().setBackground(second);
-    expect(first.close).toHaveBeenCalledOnce();
-    expect(useFlow.getState().background).toBe(second);
-    useFlow.getState().reset();
-    expect(second.close).toHaveBeenCalledOnce();
-    expect(useFlow.getState().background).toBeUndefined();
-  });
-
-  it('setBackground(undefined) removes the backdrop', () => {
-    const bg = fakeBitmap();
-    useFlow.getState().setBackground(bg);
-    useFlow.getState().setBackground(undefined);
-    expect(bg.close).toHaveBeenCalledOnce();
-    expect(useFlow.getState().background).toBeUndefined();
-  });
 });

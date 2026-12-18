@@ -1,7 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { useAnim, useReducedMotion } from '../lib/motion';
-import { SANTA, SANTA_FACE } from './characters';
-import { FaceDisc } from './FaceDisc';
+import { SANTA } from './characters';
 
 type Size = 'sm' | 'md' | 'lg';
 
@@ -15,12 +14,10 @@ const SIZES: Record<Size, { box: string; rope: string; swing: string; kick: stri
 interface Props {
   size: Size;
   className?: string;
-  /** Object URL of the user's face; replaces Santa's drawn face when set. */
-  faceUrl?: string | null;
 }
 
 /** Santa hanging from a rope (§6.3). Tap for a big swing (easter egg). */
-export function SwingingSanta({ size, className = '', faceUrl = null }: Props) {
+export function SwingingSanta({ size, className = '' }: Props) {
   const anim = useAnim();
   const reduced = useReducedMotion();
   const [bigSwing, setBigSwing] = useState(false);
@@ -49,14 +46,7 @@ export function SwingingSanta({ size, className = '', faceUrl = null }: Props) {
         <g dangerouslySetInnerHTML={{ __html: SANTA.back }} />
         <g className={anim('anim-kick')} data-decor="kick" dangerouslySetInnerHTML={{ __html: SANTA.legs }} />
         <g dangerouslySetInnerHTML={{ __html: SANTA.body }} />
-        {faceUrl ? (
-          <>
-            <FaceDisc slot={SANTA_FACE} href={faceUrl} />
-            <g dangerouslySetInnerHTML={{ __html: SANTA.faceTop }} />
-          </>
-        ) : (
-          <g dangerouslySetInnerHTML={{ __html: SANTA.head }} />
-        )}
+        <g dangerouslySetInnerHTML={{ __html: SANTA.head }} />
       </svg>
     </div>
   );
