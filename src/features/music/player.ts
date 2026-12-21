@@ -4,9 +4,9 @@ import type { MusicPlayer } from './types';
 /**
  * Self-hosted track to play instead of the synthesised placeholder, e.g.
  * '/audio/noel.mp3' (put the file in public/audio/). Served from our origin, so
- * the CSP (media-src 'self') allows it. null = placeholder tune.
+ * the CSP (media-src 'self') allows it. null = the synthesised placeholder tune.
  */
-export const MUSIC_URL: string | null = null;
+export const MUSIC_URL: string | null = '/audio/noel.mp3';
 
 function createFilePlayer(url: string): MusicPlayer {
   let audio: HTMLAudioElement | null = null;

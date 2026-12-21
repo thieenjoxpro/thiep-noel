@@ -65,15 +65,13 @@ format changed, and re-run the app end to end.
 
 ## Music
 
-Music starts when the gift opens (that third tap is the user gesture browsers require) and keeps playing
-through the other steps. For now it is a **placeholder**: the chorus of "Jingle Bells" (public domain,
-1857) synthesised live with Web Audio (`src/features/music/`), so there is no audio file and nothing to
-license. If the browser still blocks it, it starts on the next tap; the ♪ button turns it off/on, and it
-pauses while the tab is hidden.
-
-To use a real track: put it in `public/audio/` (e.g. `public/audio/noel.mp3`) and set
-`MUSIC_URL = '/audio/noel.mp3'` in `src/features/music/player.ts`. It is served from our own origin, so
-the CSP (`media-src 'self'`) needs no change. Use a track you have the rights to.
+Music starts from the tap on "Cho phép và bắt đầu" on the permissions screen (browsers only allow audio
+after a gesture) and keeps playing through the other steps. The background track is
+`public/audio/noel.mp3` (supplied by the owner, who is responsible for its licence), selected by
+`MUSIC_URL` in `src/features/music/player.ts`. Set `MUSIC_URL = null` to fall back to the synthesised
+"Jingle Bells" chorus (public domain, `src/features/music/synth.ts`). If the browser still blocks the
+music, it starts on the next tap; the ♪ button turns it off/on, and it pauses while the tab is hidden.
+It is served from our own origin, so the CSP (`media-src 'self'`) needs no change.
 
 ## Flow and the bonus game
 
