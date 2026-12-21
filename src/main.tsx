@@ -14,8 +14,10 @@ document.head.appendChild(fontLink);
 // Dev-only: open a screen directly with ?step=crop etc. for design review.
 if (import.meta.env.DEV) {
   const step = new URLSearchParams(window.location.search).get('step');
-  const steps: readonly Step[] = ['welcome', 'photo', 'crop', 'manualCrop', 'team', 'fortune'];
+  const steps: readonly Step[] = ['bonus', 'welcome', 'photo', 'crop', 'manualCrop', 'team', 'fortune'];
   if (step && (steps as readonly string[]).includes(step)) useFlow.setState({ step: step as Step });
+  // ?reset-bonus forgets the bonus game result on this device, to play it again.
+  if (new URLSearchParams(window.location.search).has('reset-bonus')) localStorage.removeItem('thiep-noel:bonus');
 }
 
 const root = document.getElementById('root');

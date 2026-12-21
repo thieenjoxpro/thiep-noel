@@ -75,10 +75,26 @@ To use a real track: put it in `public/audio/` (e.g. `public/audio/noel.mp3`) an
 `MUSIC_URL = '/audio/noel.mp3'` in `src/features/music/player.ts`. It is served from our own origin, so
 the CSP (`media-src 'self'`) needs no change. Use a track you have the rights to.
 
+## Bonus game (before the gift)
+
+"Khoan đã!": the player can try for one more gift ("Chơi luôn") or skip it ("Sống an phận"). Two
+questions, typed freely, 5 tries each: whose gift is it, and what is inside. Accents, case and extra
+words do not matter (a guess is right when it contains an accepted keyword). Both right: "+1 phần
+quà", screenshot it for Thiện. Out of tries: a wheel of the team picks who the prize is split with.
+
+- Answers live in `src/features/bonus/answers.ts` as SHA-256 hashes of the normalised keywords (the
+  file has a one-line command to hash a new one). Hashing only keeps them from being read at a glance
+  in the shipped JavaScript.
+- **The game stays hidden until every question has an answer** (`BONUS_READY`); the app then opens on
+  the gift as before.
+- The outcome and progress are saved in `localStorage` (`thiep-noel:bonus`, a few bytes of JSON, never
+  an image), so reloading does not give fresh tries. In dev, `?reset-bonus` forgets it; on a phone,
+  clearing the site's data does.
+
 ## How it works
 
 ```
-gift (tap ×3 → message) → photo → (processing overlay) → crop → team ⇄ fortune
+[bonus quiz →] gift (tap ×3 → message) → photo → (processing overlay) → crop → team ⇄ fortune
                                         ↘ no face / error → manualCrop → team
 ```
 
@@ -87,11 +103,12 @@ src/
   app/        App.tsx, store.ts (Zustand flow state), history.ts (Back button ↔ steps)
   components/ Button, IconButton, Progress, Chip, Toast, Bauble, StepHeader, Screen, InAppBanner, icons
   decor/      Garland, Snowfall, SwingingSanta, RunningReindeer, Hills, Moon
-  screens/    Gift, Photo, Processing, Crop/ManualCrop (CropLayout), Team, Fortune
+  screens/    Bonus, Gift, Photo, Processing, Crop/ManualCrop (CropLayout), Team, Fortune
   features/
     camera/   useCamera.ts
     face/     vision.ts (lazy MediaPipe), detector.ts, segmenter.ts, pipeline.ts, cropMath.ts,
               maskMath.ts, FaceView.tsx (zoom/pan), composeFace.ts, runPhoto.ts
+    bonus/    quiz.ts (matching, wheel, saved outcome), answers.ts (hashed answers)
     team/     crew.ts (who runs where), Elf.tsx (figures), shapes.ts (hat/crown paths)
     fortune/  fortunes.ts (the five fortunes, no repeat twice in a row), shake.ts (device shake)
     music/    musicStore.ts, player.ts, synth.ts, score.ts

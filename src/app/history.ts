@@ -1,7 +1,7 @@
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type { FlowState, Step } from './store';
 
-const STEPS: readonly Step[] = ['welcome', 'photo', 'processing', 'crop', 'manualCrop', 'team', 'fortune'];
+const STEPS: readonly Step[] = ['bonus', 'welcome', 'photo', 'processing', 'crop', 'manualCrop', 'team', 'fortune'];
 
 function isStep(v: unknown): v is Step {
   return typeof v === 'string' && (STEPS as readonly string[]).includes(v);
