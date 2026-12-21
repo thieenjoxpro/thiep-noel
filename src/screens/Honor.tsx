@@ -79,7 +79,6 @@ export function Honor({ onNext }: { onNext(): void }) {
         <div aria-hidden="true" className="-mt-2 h-4 w-[170px] rounded-[50%] bg-[rgba(0,0,0,.35)]" />
         <div className="mt-3 w-[210px] rounded-t-2xl bg-gold-400 py-3 text-lg font-bold text-night-900">Hạng nhất</div>
 
-        <p className="balance mb-0 mt-3 rounded-2xl bg-night-900/85 px-3 py-1.5 text-sm font-semibold text-gold-400">Chụp màn hình này gửi Thiện để nhận quà nhé!</p>
         <div className="min-h-4 flex-1" />
         <Button onClick={onNext} iconAfter={<ArrowRightIcon size={20} />}>
           Tiếp tục
