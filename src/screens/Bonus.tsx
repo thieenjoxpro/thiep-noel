@@ -182,7 +182,7 @@ function Wheel({ partner, onSpun, onNext }: { partner?: number; onSpun(i: number
         <p aria-live="polite" className="balance m-0 text-base leading-[1.55] text-mist-200">
           {landed
             ? 'Phần thưởng sẽ chia đôi với người này. Chụp màn hình gửi Thiện nhé!'
-            : 'Hết lượt rồi. Quay để chọn người sẽ chia đôi phần thưởng với bạn.'}
+            : 'Ẹc ẹc, trả lời trớt quớt hết rồi, bây giờ bấm quay vòng quay để chọn người sẽ chia đôi phần thưởng của bạn.'}
         </p>
       </div>
 
