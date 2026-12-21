@@ -112,7 +112,7 @@ src/
   app/        App.tsx, store.ts (Zustand flow state), history.ts (Back button ↔ steps)
   components/ Button, IconButton, Progress, Chip, Toast, Bauble, StepHeader, Screen, InAppBanner, icons
   decor/      Garland, Snowfall, SwingingSanta, RunningReindeer, Hills, Moon
-  screens/    Bonus, Gift, Photo, Processing, Crop/ManualCrop (CropLayout), Team, Fortune
+  screens/    Bonus, Gift, Photo, Processing, Crop/ManualCrop (CropLayout), Fortune, Landing, Honor
   features/
     camera/   useCamera.ts
     face/     vision.ts (lazy MediaPipe), detector.ts, segmenter.ts, pipeline.ts, cropMath.ts,
@@ -134,7 +134,7 @@ src/
 3. **Crop:** square of 1.9 × max(w, h), lifted by 0.15 × h, shifted (not shrunk) to stay inside the image.
 4. **Segment:** `ImageSegmenter` (selfie segmenter) on the 512×512 crop. Confidence mask → 2px box blur →
    `smoothstep(0.35, 0.65)` → alpha. Fallback (model failed, slow device): 12px-feathered oval.
-5. **Zoom/pan** only change a transform; the 512×512 face is baked on "Nhập đoàn".
+5. **Zoom/pan** only change a transform; the 512×512 face is baked on "Tiếp tục" in the crop step.
 
 ### Decisions and tradeoffs
 

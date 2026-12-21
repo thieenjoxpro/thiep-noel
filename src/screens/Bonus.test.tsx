@@ -55,11 +55,11 @@ describe('bonus game', () => {
   it('"Sống an phận" goes straight to the gift and is remembered', async () => {
     const { unmount } = render(<App />);
     await userEvent.click(screen.getByRole('button', { name: 'Sống an phận' }));
-    expect(await screen.findByRole('heading', { name: 'Có quà cho bạn nè!' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Thiệp Giáng sinh dành cho bạn!' })).toBeInTheDocument();
     unmount();
     useFlow.setState({ step: 'bonus' });
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Có quà cho bạn nè!' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Thiệp Giáng sinh dành cho bạn!' })).toBeInTheDocument();
   });
 
   it('the owner can only be guessed once and the quiz never says right or wrong', async () => {
@@ -93,7 +93,7 @@ describe('bonus game', () => {
     expect(saved()).toEqual({ phase: 'won' });
     await waitFor(() => expect(themePlay).toHaveBeenCalledOnce());
     await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
-    expect(screen.getByRole('heading', { name: 'Có quà cho bạn nè!' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Thiệp Giáng sinh dành cho bạn!' })).toBeInTheDocument();
     expect(themeStop).toHaveBeenCalled();
   }, 20_000);
 
@@ -126,7 +126,7 @@ describe('bonus game', () => {
     expect(s.partner).toBeGreaterThanOrEqual(0);
     expect(screen.queryByRole('button', { name: 'Quay' })).not.toBeInTheDocument();
     await act(async () => userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' })));
-    expect(screen.getByRole('heading', { name: 'Có quà cho bạn nè!' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Thiệp Giáng sinh dành cho bạn!' })).toBeInTheDocument();
   });
 
   it('reloading keeps the progress: no fresh tries', async () => {

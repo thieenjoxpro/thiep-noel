@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useFlow } from '../app/store';
 import { Button } from '../components/Button';
 import { ArrowRightIcon, LockIcon } from '../components/icons';
@@ -10,8 +10,8 @@ import { Moon } from '../decor/Moon';
 import { RunningReindeer } from '../decor/RunningReindeer';
 import { Snowfall } from '../decor/Snowfall';
 import { SwingingSanta } from '../decor/SwingingSanta';
+import { loadBonus } from '../features/bonus/quiz';
 import { prefetchModelFiles } from '../features/face/vision';
-import { useMusic } from '../features/music/musicStore';
 import { CrewBackdrop } from '../features/team/CrewBackdrop';
 import { useAnim } from '../lib/motion';
 
@@ -28,14 +28,15 @@ const FLOATERS = [
 export function Landing() {
   const anim = useAnim();
   const go = useFlow((s) => s.go);
+  const restart = useFlow((s) => s.restart);
+  // A bonus game result saved on this device from an earlier visit.
+  const [hasSaved, setHasSaved] = useState(() => loadBonus().phase !== 'offer');
   // Download MediaPipe wasm + models in idle time so the photo step feels instant.
   useEffect(() => prefetchModelFiles(), []);
   // TODO: if anonymous page-view counting is ever added, it must never touch image data.
 
   const start = () => {
-    // This tap is the user gesture browsers require before playing audio.
-    void useMusic.getState().start();
-    go('photo');
+    go('permissions');
   };
 
   return (
@@ -71,7 +72,7 @@ export function Landing() {
           </span>
         </h1>
         <p className="balance mb-0 mt-2 max-w-[300px] text-base leading-[1.55] text-mist-200">
-          Gửi mặt bạn vào đội, đoán quà trúng thưởng và lắc quẻ đầu năm 2027 cùng cả phòng.
+          Mở thiệp chúc mừng Giáng sinh, đoán quà trúng thưởng và lắc quẻ đầu năm 2027 với mặt bạn trong quả cầu tuyết.
         </p>
         <div className="min-h-6 flex-1" />
         <Button onClick={start} iconAfter={<ArrowRightIcon size={20} />}>
@@ -81,6 +82,18 @@ export function Landing() {
           <LockIcon size={16} />
           <span>Ảnh của bạn chỉ xử lý trên máy, không lưu lại</span>
         </p>
+        {hasSaved && (
+          <button
+            type="button"
+            onClick={() => {
+              restart();
+              setHasSaved(false);
+            }}
+            className="mt-2 rounded-full bg-night-900/85 px-3 py-1.5 text-[13px] font-semibold text-gold-400 underline underline-offset-2"
+          >
+            Xoá kết quả cũ, chơi lại từ đầu
+          </button>
+        )}
       </div>
     </Screen>
   );
