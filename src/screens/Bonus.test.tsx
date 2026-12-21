@@ -44,7 +44,13 @@ const answer = async (text: string, button: RegExp) => {
   await userEvent.click(screen.getByRole('button', { name: button }));
 };
 const guessOwner = (t: string) => answer(t, /Chốt đáp án/);
-const guessGift = (t: string) => answer(t, /Gửi đáp án/);
+/** Fills the gift page's boxes in order (the others stay empty) and sends them all at once. */
+const guessGift = async (...texts: string[]) => {
+  const boxes = screen.getAllByRole('textbox');
+  expect(boxes).toHaveLength(3);
+  for (const [i, t] of texts.entries()) await userEvent.type(boxes[i] as HTMLElement, t);
+  await userEvent.click(screen.getByRole('button', { name: /Chốt đáp án/ }));
+};
 
 describe('bonus game', () => {
   it('shows the offer after the photo is sent', () => {
@@ -71,20 +77,18 @@ describe('bonus game', () => {
     await guessOwner('Bà ngoại');
     expect(await screen.findByText('Câu 2/2')).toBeInTheDocument();
     expect(screen.getByText(/Mình chưa báo đúng sai/)).toBeInTheDocument();
+    expect(saved()).toEqual({ phase: 'gift', ownerOk: false });
     await guessGift('sai 1');
-    expect(await screen.findByText('Đã ghi lại 1/5 đáp án. Thử thêm cái nữa nhé!')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Đã chốt đáp án!' })).toBeInTheDocument();
     expect(screen.queryByText(/Chưa đúng|Chính xác/)).not.toBeInTheDocument();
-    expect(saved()).toEqual({ phase: 'gift', ownerOk: false, tries: 1, hit: false });
+    expect(saved()).toEqual({ phase: 'reveal', ownerOk: false, hit: false });
   });
 
-  it('five guesses → "open the real gift"; Tiếp tục with both right → the honour screen and the theme', async () => {
+  it('three guesses on one page → "open the real gift"; Tiếp tục with both right → the honour screen and the theme', async () => {
     render(<App />);
     await userEvent.click(screen.getByRole('button', { name: 'Chơi luôn' }));
     await guessOwner('Anh THIỆN');
-    for (const g of ['sai 1', 'sai 2', 'cái bình giữ nhiệt', 'sai 4', 'sai 5']) {
-      await guessGift(g);
-      await screen.findByRole('textbox').catch(() => undefined);
-    }
+    await guessGift('sai 1', 'cái bình giữ nhiệt', 'sai 3');
     expect(await screen.findByRole('heading', { name: 'Đã chốt đáp án!' })).toBeInTheDocument();
     expect(screen.getByText('Giờ hãy mở quà ra xem!')).toBeInTheDocument();
     expect(saved()).toEqual({ phase: 'reveal', ownerOk: true, hit: true });
@@ -96,15 +100,15 @@ describe('bonus game', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
     expect(screen.getByRole('heading', { name: 'Thiệp Giáng sinh dành cho bạn!' })).toBeInTheDocument();
     expect(themeStop).toHaveBeenCalled();
-  }, 20_000);
+  });
 
-  it('the player can stop early and go open the gift', async () => {
+  it('one filled box is enough; the button waits for at least one', async () => {
     render(<App />);
     await userEvent.click(screen.getByRole('button', { name: 'Chơi luôn' }));
     await guessOwner('thien');
-    expect(screen.queryByRole('button', { name: /Chốt rồi/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Chốt đáp án/ })).toBeDisabled();
     await guessGift('giữ nhiệt');
-    await userEvent.click(await screen.findByRole('button', { name: /Chốt rồi, đi mở quà/ }));
+    expect(await screen.findByRole('heading', { name: 'Đã chốt đáp án!' })).toBeInTheDocument();
     expect(saved()).toEqual({ phase: 'reveal', ownerOk: true, hit: true });
   });
 
@@ -114,8 +118,7 @@ describe('bonus game', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Chơi luôn' }));
     await guessOwner('Bà ngoại');
     await guessGift('giữ nhiệt');
-    await userEvent.click(await screen.findByRole('button', { name: /Chốt rồi, đi mở quà/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Tiếp tục' }));
     expect(await screen.findByRole('heading', { name: 'Tiếc ghê!' })).toBeInTheDocument();
     expect(saved()).toEqual({ phase: 'lost' });
     expect(screen.getByTestId('wheel').querySelectorAll('img')).toHaveLength(CREW.length);
@@ -130,8 +133,8 @@ describe('bonus game', () => {
     expect(screen.getByRole('heading', { name: 'Thiệp Giáng sinh dành cho bạn!' })).toBeInTheDocument();
   });
 
-  it('reloading keeps the progress: no fresh tries', async () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ phase: 'gift', ownerOk: true, tries: 4, hit: false }));
+  it('reloading keeps the progress on the gift page', async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ phase: 'gift', ownerOk: true }));
     render(<App />);
     expect(screen.getByText('Câu 2/2')).toBeInTheDocument();
     await guessGift('khong biet');

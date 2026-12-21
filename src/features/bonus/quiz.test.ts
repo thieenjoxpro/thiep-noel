@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { isCorrect, MAX_TRIES, normalize, parseBonus, phrases, pickPartner, sha256, verdict, wheelRotation } from './quiz';
+import { isCorrect, normalize, parseBonus, phrases, pickPartner, sha256, verdict, wheelRotation } from './quiz';
 
 const hex = sha256;
 /** SHA-256 of "thien", computed independently (e.g. `printf thien | sha256sum`). */
@@ -74,21 +74,12 @@ describe('parseBonus', () => {
     expect(parseBonus('{"phase":"won"}')).toEqual({ phase: 'won' });
     expect(parseBonus('{"phase":"lost"}')).toEqual({ phase: 'lost' });
     expect(parseBonus('{"phase":"lost","partner":4}')).toEqual({ phase: 'lost', partner: 4 });
-    expect(parseBonus('{"phase":"gift","ownerOk":true,"tries":3,"hit":false}')).toEqual({
-      phase: 'gift',
-      ownerOk: true,
-      tries: 3,
-      hit: false,
-    });
+    expect(parseBonus('{"phase":"gift","ownerOk":true}')).toEqual({ phase: 'gift', ownerOk: true });
     expect(parseBonus('{"phase":"reveal","ownerOk":true,"hit":true}')).toEqual({ phase: 'reveal', ownerOk: true, hit: true });
   });
 
-  it('a gift phase with every try used goes to the reveal', () => {
-    expect(parseBonus(`{"phase":"gift","ownerOk":false,"tries":${MAX_TRIES},"hit":true}`)).toEqual({
-      phase: 'reveal',
-      ownerOk: false,
-      hit: true,
-    });
+  it('an old gift save with tries left over just restarts the gift question', () => {
+    expect(parseBonus('{"phase":"gift","ownerOk":false,"tries":4,"hit":true}')).toEqual({ phase: 'gift', ownerOk: false });
   });
 });
 

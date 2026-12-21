@@ -3,7 +3,7 @@
  * and the saved outcome. No image data is involved anywhere here.
  */
 
-export const MAX_TRIES = 5;
+export const MAX_TRIES = 3;
 
 /** Lowercase, no Vietnamese diacritics (đ → d), punctuation → spaces, single spaces. */
 export function normalize(s: string): string {
@@ -69,8 +69,8 @@ export type BonusState =
   | { phase: 'skipped' }
   /** Question 1: who owns the gift. One guess only. */
   | { phase: 'owner' }
-  /** Question 2: what is in the box. Up to MAX_TRIES guesses, no feedback. */
-  | { phase: 'gift'; ownerOk: boolean; tries: number; hit: boolean }
+  /** Question 2: what is in the box. MAX_TRIES guesses on one page, sent together, no feedback. */
+  | { phase: 'gift'; ownerOk: boolean }
   /** "Open the real gift, then continue to see the result." */
   | { phase: 'reveal'; ownerOk: boolean; hit: boolean }
   | { phase: 'won' }
@@ -85,7 +85,6 @@ export function parseBonus(raw: string | null): BonusState {
       phase: string;
       ownerOk: unknown;
       hit: unknown;
-      tries: unknown;
       partner: unknown;
     }>;
     const ownerOk = v.ownerOk === true;
@@ -99,11 +98,8 @@ export function parseBonus(raw: string | null): BonusState {
         return typeof v.partner === 'number' && Number.isInteger(v.partner) && v.partner >= 0
           ? { phase: 'lost', partner: v.partner }
           : { phase: 'lost' };
-      case 'gift': {
-        const tries = typeof v.tries === 'number' && Number.isInteger(v.tries) ? v.tries : 0;
-        if (tries < 0 || tries >= MAX_TRIES) return { phase: 'reveal', ownerOk, hit };
-        return { phase: 'gift', ownerOk, tries, hit };
-      }
+      case 'gift':
+        return { phase: 'gift', ownerOk };
       case 'reveal':
         return { phase: 'reveal', ownerOk, hit };
       default:

@@ -50,35 +50,33 @@ function Offer({ onPlay, onSkip }: { onPlay(): void; onSkip(): void }) {
   );
 }
 
-/** Input + one button. Nothing here ever says whether an answer is right. */
+/** `count` inputs on one page and one button. Nothing here ever says whether an answer is right. */
 function Ask({
   question,
   note,
-  dots,
+  count = 1,
   submitLabel,
   onSubmit,
-  secondary,
 }: {
   question: number;
   note: string;
-  /** Tries already used / allowed, for the dots; omit for a single-try question. */
-  dots?: { used: number; max: number };
+  /** How many guesses fit on the page; they are all sent with one tap. */
+  count?: number;
   submitLabel: string;
-  onSubmit(guess: string, ok: boolean): void;
-  secondary?: { label: string; onClick(): void };
+  onSubmit(ok: boolean): void;
 }) {
   const q = QUESTIONS[question];
-  const [guess, setGuess] = useState('');
+  const [guesses, setGuesses] = useState(() => Array.from({ length: count }, (_, n) => ({ id: `guess${n}`, text: '' })));
   const [checking, setChecking] = useState(false);
+  const filled = guesses.map((g) => g.text).filter((t) => t.trim());
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!q || !guess.trim() || checking) return;
+    if (!q || filled.length === 0 || checking) return;
     setChecking(true);
-    const ok = await isCorrect(guess, q.keywords);
+    const results = await Promise.all(filled.map((g) => isCorrect(g, q.keywords)));
     setChecking(false);
-    setGuess('');
-    onSubmit(guess, ok);
+    onSubmit(results.some(Boolean));
   };
 
   if (!q) return null;
@@ -88,36 +86,27 @@ function Ask({
         Câu {question + 1}/{QUESTIONS.length}
       </div>
       <h1 className="mb-0 mt-2 text-[26px] font-bold leading-[1.3]">{q.prompt}</h1>
-      <input
-        aria-label={q.prompt}
-        value={guess}
-        onChange={(e) => setGuess(e.target.value)}
-        placeholder={q.placeholder}
-        autoComplete="off"
-        enterKeyHint="done"
-        className="mt-5 h-[56px] w-full rounded-2xl border-[1.5px] border-[rgba(242,193,78,.7)] bg-[rgba(255,255,255,.08)] px-4 text-[17px] text-cream-50 placeholder:text-[rgba(217,225,232,.6)] focus:outline-none focus-visible:border-gold-400"
-      />
-      {dots && (
-        <div className="mt-3 flex items-center gap-2" aria-hidden="true">
-          {Array.from({ length: dots.max }, (_, i) => (
-            <div key={`try${i}`} className={`h-2.5 w-2.5 rounded-full ${i < dots.max - dots.used ? 'bg-gold-400' : 'bg-[rgba(255,248,236,.25)]'}`} />
-          ))}
-        </div>
-      )}
-      <p aria-live="polite" className="balance mb-0 mt-2 min-h-[22px] text-sm font-semibold text-mist-200">
+      <div className="mt-5 flex flex-col gap-3 short:gap-2">
+        {guesses.map((g, i) => (
+          <input
+            key={g.id}
+            aria-label={count > 1 ? `${q.prompt} (lần ${i + 1}/${count})` : q.prompt}
+            value={g.text}
+            onChange={(e) => setGuesses((all) => all.map((x) => (x.id === g.id ? { ...x, text: e.target.value } : x)))}
+            placeholder={count > 1 ? `Lần ${i + 1}: ${q.placeholder}` : q.placeholder}
+            autoComplete="off"
+            enterKeyHint={i === count - 1 ? 'done' : 'next'}
+            className="h-[56px] w-full rounded-2xl border-[1.5px] border-[rgba(242,193,78,.7)] bg-[rgba(255,255,255,.08)] px-4 text-[17px] text-cream-50 placeholder:text-[rgba(217,225,232,.6)] focus:outline-none focus-visible:border-gold-400 short:h-[50px]"
+          />
+        ))}
+      </div>
+      <p aria-live="polite" className="balance mb-0 mt-3 min-h-[22px] text-sm font-semibold text-mist-200">
         {note}
       </p>
       <div className="min-h-6 flex-1" />
-      <div className="flex flex-col gap-3">
-        <Button type="submit" disabled={!guess.trim() || checking} iconAfter={<ArrowRightIcon size={20} />}>
-          {submitLabel}
-        </Button>
-        {secondary && (
-          <Button type="button" variant="secondary" onClick={secondary.onClick}>
-            {secondary.label}
-          </Button>
-        )}
-      </div>
+      <Button type="submit" disabled={filled.length === 0 || checking} iconAfter={<ArrowRightIcon size={20} />}>
+        {submitLabel}
+      </Button>
     </form>
   );
 }
@@ -242,7 +231,7 @@ function Wheel({ partner, onSpun, onNext }: { partner?: number; onSpun(i: number
 
 /**
  * Optional bonus game, played after the photo is sent: guess who owns the gift
- * (one guess) and what is in it (five guesses), with no feedback; open the real
+ * (one guess) and what is in it (three guesses on one page), with no feedback; open the real
  * gift, continue, and only then get the verdict. Right = the honour screen,
  * wrong = the wheel picks a colleague to split the reward with. The progress is
  * remembered on this device (a few booleans, never the photo).
@@ -281,34 +270,17 @@ export function Bonus() {
             question={0}
             note="Chỉ được đoán 1 lần duy nhất, nghĩ kỹ rồi hãy gửi nhé."
             submitLabel="Chốt đáp án"
-            onSubmit={(_g, ok) => update({ phase: 'gift', ownerOk: ok, tries: 0, hit: false })}
+            onSubmit={(ok) => update({ phase: 'gift', ownerOk: ok })}
           />
         )}
         {state.phase === 'gift' && (
           <Ask
             key="gift"
             question={1}
-            note={
-              state.tries === 0
-                ? `Bạn có ${MAX_TRIES} lượt đoán. Mình chưa báo đúng sai đâu.`
-                : `Đã ghi lại ${state.tries}/${MAX_TRIES} đáp án. Thử thêm cái nữa nhé!`
-            }
-            dots={{ used: state.tries, max: MAX_TRIES }}
-            submitLabel="Gửi đáp án"
-            onSubmit={(_g, ok) => {
-              const tries = state.tries + 1;
-              const hit = state.hit || ok;
-              update(
-                tries >= MAX_TRIES
-                  ? { phase: 'reveal', ownerOk: state.ownerOk, hit }
-                  : { phase: 'gift', ownerOk: state.ownerOk, tries, hit },
-              );
-            }}
-            secondary={
-              state.tries > 0
-                ? { label: 'Chốt rồi, đi mở quà', onClick: () => update({ phase: 'reveal', ownerOk: state.ownerOk, hit: state.hit }) }
-                : undefined
-            }
+            count={MAX_TRIES}
+            note={`Bạn có ${MAX_TRIES} lượt đoán, điền một hay đủ cả ${MAX_TRIES} ô đều được. Mình chưa báo đúng sai đâu.`}
+            submitLabel="Chốt đáp án"
+            onSubmit={(hit) => update({ phase: 'reveal', ownerOk: state.ownerOk, hit })}
           />
         )}
         {state.phase === 'reveal' && (
