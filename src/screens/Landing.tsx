@@ -72,7 +72,7 @@ export function Landing() {
           </span>
         </h1>
         <p className="balance mb-0 mt-2 max-w-[300px] text-base leading-[1.55] text-mist-200">
-          Mở thiệp chúc mừng Giáng sinh, đoán quà trúng thưởng và lắc quẻ đầu năm 2027 với mặt bạn trong quả cầu tuyết.
+          Mở thiệp chúc mừng Giáng sinh, đoán quà trúng thưởng và lắc quẻ đầu năm 2027.
         </p>
         <div className="min-h-6 flex-1" />
         <Button onClick={start} iconAfter={<ArrowRightIcon size={20} />}>
