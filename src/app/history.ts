@@ -1,7 +1,7 @@
 import type { StoreApi, UseBoundStore } from 'zustand';
 import type { FlowState, Step } from './store';
 
-const STEPS: readonly Step[] = ['bonus', 'welcome', 'photo', 'processing', 'crop', 'manualCrop', 'team', 'fortune'];
+const STEPS: readonly Step[] = ['landing', 'bonus', 'welcome', 'photo', 'processing', 'crop', 'manualCrop', 'team', 'fortune'];
 
 function isStep(v: unknown): v is Step {
   return typeof v === 'string' && (STEPS as readonly string[]).includes(v);
@@ -15,7 +15,7 @@ export function resolveStep(step: Step, s: Pick<FlowState, 'source' | 'cutout' |
   if (step === 'processing') return 'photo';
   if (step === 'crop' && !(s.source && s.cutout)) return 'photo';
   if (step === 'manualCrop' && !s.source) return 'photo';
-  if ((step === 'team' || step === 'fortune') && !s.face) return 'photo';
+  if ((step === 'bonus' || step === 'welcome' || step === 'team' || step === 'fortune') && !s.face) return 'photo';
   return step;
 }
 
@@ -35,7 +35,7 @@ export function syncHistory(store: UseBoundStore<StoreApi<FlowState>>): () => vo
 
   const onPop = (e: PopStateEvent) => {
     const raw: unknown = (e.state as { step?: unknown } | null)?.step;
-    const wanted: Step = isStep(raw) ? raw : 'welcome';
+    const wanted: Step = isStep(raw) ? raw : 'landing';
     const step = resolveStep(wanted, store.getState());
     fromPop = true;
     store.getState().go(step);

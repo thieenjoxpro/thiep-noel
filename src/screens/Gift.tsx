@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useFlow } from '../app/store';
 import { Button } from '../components/Button';
 import { ArrowRightIcon, LockIcon } from '../components/icons';
-import { InAppBanner } from '../components/InAppBanner';
 import { MusicButton } from '../components/MusicButton';
 import { Screen } from '../components/Screen';
 import { Garland } from '../decor/Garland';
@@ -165,7 +164,7 @@ function OpenedGift() {
       <div className="min-h-5 flex-1 short:min-h-2" />
 
       <div className="relative flex flex-col items-center gap-3 short:gap-1.5">
-        <Button onClick={() => go('photo')} iconAfter={<ArrowRightIcon size={20} />}>
+        <Button onClick={() => go('team')} iconAfter={<ArrowRightIcon size={20} />}>
           Vào gặp cả phòng
         </Button>
         <p className="m-0 flex items-center gap-2 text-[13px] font-medium text-ink-700">
@@ -206,7 +205,6 @@ export function Gift() {
       <RunningReindeer width={76} restX={240} delay={-8} opacity={0.85} crest={CREST} />
       {opened && <MusicButton className="absolute right-6 top-[calc(118px+var(--safe-top))] short:top-[calc(60px+var(--safe-top))]" />}
 
-      <InAppBanner />
       <div
         className={`relative z-10 flex flex-1 flex-col px-6 pb-[calc(28px+var(--safe-bottom))] short:pb-[calc(16px+var(--safe-bottom))] ${
           opened

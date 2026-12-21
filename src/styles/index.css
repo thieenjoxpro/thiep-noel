@@ -398,3 +398,17 @@
 .anim-card-in {
   animation: card-in 0.45s ease-out both;
 }
+
+@keyframes beam {
+  from {
+    transform: rotate(-12deg);
+    opacity: 0.5;
+  }
+  to {
+    transform: rotate(12deg);
+    opacity: 1;
+  }
+}
+.anim-beam {
+  animation: beam 2.4s ease-in-out infinite alternate;
+}

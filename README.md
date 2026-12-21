@@ -75,18 +75,27 @@ To use a real track: put it in `public/audio/` (e.g. `public/audio/noel.mp3`) an
 `MUSIC_URL = '/audio/noel.mp3'` in `src/features/music/player.ts`. It is served from our own origin, so
 the CSP (`media-src 'self'`) needs no change. Use a track you have the rights to.
 
-## Bonus game (before the gift)
+## Flow and the bonus game
 
-"Khoan đã!": the player can try for one more gift ("Chơi luôn") or skip it ("Sống an phận"). Two
-questions, typed freely, 5 tries each: whose gift is it, and what is inside. Accents, case and extra
-words do not matter (a guess is right when it contains an accepted keyword). Both right: "+1 phần
-quà", screenshot it for Thiện. Out of tries: a wheel of the team picks who the prize is split with.
+Merry Xmas landing → photo (cut-out) → crop → bonus game → honour screen or wheel → gift → team → fortune.
+The crew runs loose in the background of the screens after the photo; the face also sits in the snow
+globe that is shaken for the 2027 fortune.
 
+Bonus game ("Khoan đã!"): the player can try for one more gift ("Chơi luôn") or skip it ("Sống an phận").
+Question 1 (whose gift is it) gets **one** guess; question 2 (what is inside) up to 5. The quiz never
+says right or wrong while playing: it only keeps a yes/no per question, tells the player to open the
+real gift and press "Tiếp tục", and only then gives the verdict. Both right: the honour screen with the
+player's own cut-out face and the winner theme, screenshot it for Thiện. Otherwise a wheel of the team
+picks who the prize is split with. Accents, case and extra words do not matter (a guess is right when it
+contains an accepted keyword).
+
+- **Winner theme:** the audio file is not in the repo (it is copyrighted). Put your own licensed track at
+  `public/audio/assemble.mp3`; without it the honour screen is silent and the background music continues.
 - Answers live in `src/features/bonus/answers.ts` as SHA-256 hashes of the normalised keywords (the
   file has a one-line command to hash a new one). Hashing only keeps them from being read at a glance
   in the shipped JavaScript.
-- **The game stays hidden until every question has an answer** (`BONUS_READY`); the app then opens on
-  the gift as before.
+- **The game stays hidden until every question has an answer** (`BONUS_READY`); the app then goes
+  from the photo straight to the gift.
 - The outcome and progress are saved in `localStorage` (`thiep-noel:bonus`, a few bytes of JSON, never
   an image), so reloading does not give fresh tries. In dev, `?reset-bonus` forgets it; on a phone,
   clearing the site's data does.

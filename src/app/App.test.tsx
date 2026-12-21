@@ -34,7 +34,8 @@ const { useFlow } = await import('./store');
 
 beforeEach(() => {
   useFlow.getState().reset();
-  useFlow.setState({ step: 'welcome', giftOpened: false, fortune: undefined });
+  useFlow.setState({ step: 'landing', giftOpened: false, fortune: undefined });
+  localStorage.clear();
   window.history.replaceState(null, '');
   processPhoto.mockReset();
   saveImage.mockClear();
@@ -52,7 +53,18 @@ const pickFile = async (container: HTMLElement) => {
 };
 
 describe('flow', () => {
-  it('gift opens after three taps, starts the music, then "Vào gặp cả phòng" → Photo', async () => {
+  it('landing → "Bắt đầu nào" starts the music and opens Photo', async () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { name: /Merry\s+Xmas!/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Bắt đầu nào/ }));
+    expect(play).toHaveBeenCalledOnce();
+    expect(screen.getByRole('heading', { name: 'Gửi khuôn mặt của bạn' })).toBeInTheDocument();
+    expect(screen.getByText('Bước 1/4')).toBeInTheDocument();
+    expect(screen.getByText('Không lưu ảnh')).toBeInTheDocument();
+  });
+
+  it('gift opens after three taps, then "Vào gặp cả phòng" → Team', async () => {
+    useFlow.setState({ step: 'welcome', face: fakeBitmap() });
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Có quà cho bạn nè!' })).toBeInTheDocument();
     const box = screen.getByRole('button', { name: 'Chạm để mở hộp quà' });
@@ -61,17 +73,13 @@ describe('flow', () => {
     expect(screen.getByText('Hộp đang rung... chạm tiếp!')).toBeInTheDocument();
     await userEvent.click(box);
     expect(screen.getByText('Sắp bung rồi, chạm thêm lần nữa!')).toBeInTheDocument();
-    expect(play).not.toHaveBeenCalled();
     await userEvent.click(box);
     expect(screen.getByRole('heading', { name: 'Ho ho ho!' })).toBeInTheDocument();
     expect(screen.getByText('Gửi người may mắn bốc trúng quà của mình,')).toBeInTheDocument();
     expect(screen.getByText('Ảnh của bạn chỉ xử lý trên máy, không lưu lại')).toBeInTheDocument();
-    expect(play).toHaveBeenCalledOnce();
     expect(await screen.findByRole('button', { name: 'Tắt nhạc' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Vào gặp cả phòng/ }));
-    expect(screen.getByRole('heading', { name: 'Gửi khuôn mặt của bạn' })).toBeInTheDocument();
-    expect(screen.getByText('Bước 1/4')).toBeInTheDocument();
-    expect(screen.getByText('Không lưu ảnh')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Cả phòng chào bạn!' })).toBeInTheDocument();
   });
 
   it('library photo with a detectable face → Crop with "Đã tìm thấy khuôn mặt"', async () => {
@@ -120,16 +128,15 @@ describe('flow', () => {
     expect(useFlow.getState().error).toBe('camera-denied');
   });
 
-  it('crop → "Nhập đoàn" → team; browser Back returns to crop', async () => {
+  it('crop → "Nhập đoàn" → the quiz offer; browser Back returns to crop', async () => {
     useFlow.setState({ step: 'crop', source: fakeBitmap(1000, 800), cutout: fakeBitmap() });
     render(<App />);
     expect(screen.getByLabelText('Phóng to')).toHaveValue('120');
     await userEvent.click(screen.getByRole('button', { name: 'Phóng to thêm' }));
     expect(useFlow.getState().zoom).toBeCloseTo(1.3);
     await userEvent.click(screen.getByRole('button', { name: /Nhập đoàn/ }));
-    expect(await screen.findByRole('heading', { name: 'Cả phòng chào bạn!' })).toBeInTheDocument();
-    expect(screen.getByText('Bạn đây!')).toBeInTheDocument();
-    expect(screen.getByText(/20 chú lùn Noel/)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Khoan đã!' })).toBeInTheDocument();
+    expect(useFlow.getState().face).toBeDefined();
     act(() => window.history.back());
     await waitFor(() => expect(screen.getByText('Đã tìm thấy khuôn mặt')).toBeInTheDocument());
   });
@@ -216,7 +223,7 @@ describe('reduced motion', () => {
     Array.from(root.querySelectorAll<Element>('*')).filter((el) =>
       (el.getAttribute('class') ?? '').split(/\s+/).some((c) => c.startsWith('anim-')),
     );
-  const STEPS = ['welcome', 'photo', 'team', 'fortune'] as const;
+  const STEPS = ['landing', 'welcome', 'photo', 'team', 'fortune'] as const;
   const setup = (step: (typeof STEPS)[number]) =>
     useFlow.setState({ step, face: step === 'team' || step === 'fortune' ? fakeBitmap() : undefined, giftOpened: false });
 

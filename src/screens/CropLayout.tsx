@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useFlow, ZOOM_MAX, ZOOM_MIN } from '../app/store';
+import { BONUS_READY } from '../features/bonus/answers';
 import { clampOffset, CUTOUT_SLACK } from '../features/face/cropMath';
 import { FaceView } from '../features/face/FaceView';
 import { Bauble } from '../components/Bauble';
@@ -55,7 +56,7 @@ export function CropLayout({ mode }: Props) {
       if (useFlow.getState().runId !== runId) return face.close();
       useFlow.getState().face?.close();
       useFlow.setState({ face });
-      go('team');
+      go(BONUS_READY ? 'bonus' : 'welcome');
     } finally {
       setBusy(false);
     }

@@ -57,33 +57,55 @@ export function wheelRotation(index: number, n: number, turns = 6): number {
   return turns * 360 - (index + 0.5) * seg;
 }
 
-/* ---------- Saved outcome (localStorage: a few bytes of JSON, never images) ---------- */
+/* ---------- Saved progress (localStorage: a few bytes of JSON, never images) ---------- */
 
+/**
+ * The quiz never says right or wrong while it is being played. Answers are
+ * checked as they are typed, only a yes/no is kept, and the verdict is shown
+ * after the player has opened the real gift ("reveal").
+ */
 export type BonusState =
   | { phase: 'offer' }
   | { phase: 'skipped' }
-  | { phase: 'quiz'; question: number; tries: number }
+  /** Question 1: who owns the gift. One guess only. */
+  | { phase: 'owner' }
+  /** Question 2: what is in the box. Up to MAX_TRIES guesses, no feedback. */
+  | { phase: 'gift'; ownerOk: boolean; tries: number; hit: boolean }
+  /** "Open the real gift, then continue to see the result." */
+  | { phase: 'reveal'; ownerOk: boolean; hit: boolean }
   | { phase: 'won' }
   | { phase: 'lost'; partner?: number };
 
 export const STORAGE_KEY = 'thiep-noel:bonus';
 
-export function parseBonus(raw: string | null, questions: number): BonusState {
+export function parseBonus(raw: string | null): BonusState {
   if (!raw) return { phase: 'offer' };
   try {
-    const v = JSON.parse(raw) as Partial<{ phase: string; question: number; tries: number; partner: number }>;
+    const v = JSON.parse(raw) as Partial<{
+      phase: string;
+      ownerOk: unknown;
+      hit: unknown;
+      tries: unknown;
+      partner: unknown;
+    }>;
+    const ownerOk = v.ownerOk === true;
+    const hit = v.hit === true;
     switch (v.phase) {
       case 'skipped':
       case 'won':
+      case 'owner':
         return { phase: v.phase };
       case 'lost':
-        return Number.isInteger(v.partner) && (v.partner ?? -1) >= 0 ? { phase: 'lost', partner: v.partner } : { phase: 'lost' };
-      case 'quiz': {
-        const q = Number.isInteger(v.question) ? (v.question ?? 0) : 0;
-        const t = Number.isInteger(v.tries) ? (v.tries ?? 0) : 0;
-        if (q < 0 || q >= questions || t < 0 || t >= MAX_TRIES) return { phase: 'offer' };
-        return { phase: 'quiz', question: q, tries: t };
+        return typeof v.partner === 'number' && Number.isInteger(v.partner) && v.partner >= 0
+          ? { phase: 'lost', partner: v.partner }
+          : { phase: 'lost' };
+      case 'gift': {
+        const tries = typeof v.tries === 'number' && Number.isInteger(v.tries) ? v.tries : 0;
+        if (tries < 0 || tries >= MAX_TRIES) return { phase: 'reveal', ownerOk, hit };
+        return { phase: 'gift', ownerOk, tries, hit };
       }
+      case 'reveal':
+        return { phase: 'reveal', ownerOk, hit };
       default:
         return { phase: 'offer' };
     }
@@ -92,13 +114,16 @@ export function parseBonus(raw: string | null, questions: number): BonusState {
   }
 }
 
-export function loadBonus(questions: number): BonusState {
+export function loadBonus(): BonusState {
   try {
-    return parseBonus(localStorage.getItem(STORAGE_KEY), questions);
+    return parseBonus(localStorage.getItem(STORAGE_KEY));
   } catch {
     return { phase: 'offer' };
   }
 }
+
+/** Both answers right → won; anything else → the wheel. */
+export const verdict = (s: { ownerOk: boolean; hit: boolean }): 'won' | 'lost' => (s.ownerOk && s.hit ? 'won' : 'lost');
 
 export function saveBonus(state: BonusState): void {
   try {

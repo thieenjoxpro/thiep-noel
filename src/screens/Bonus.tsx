@@ -15,24 +15,16 @@ import {
   MAX_TRIES,
   pickPartner,
   saveBonus,
+  verdict,
   wheelRotation,
 } from '../features/bonus/quiz';
 import { prefetchModelFiles } from '../features/face/vision';
 import { CREW } from '../features/team/crew';
-import { useAnim, useReducedMotion } from '../lib/motion';
+import { useReducedMotion } from '../lib/motion';
+import { Honor } from './Honor';
 
 const SPIN_MS = 5000;
 const WHEEL_COLORS = ['#D4252F', '#F2C14E', '#1D6B46', '#FFF8EC'] as const;
-const CONFETTI_COLORS = ['#FF5A5F', '#F2C14E', '#4CC38A', '#6CB8FF', '#FFF8EC'] as const;
-const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
-  id: `c${i}`,
-  left: `${(i * 23) % 96}%`,
-  top: (i * 47) % 300,
-  color: CONFETTI_COLORS[i % 5],
-  rot: i * 37,
-  delay: -(i % 7) * 0.6,
-}));
-
 function Title({ children }: { children: string }) {
   return <h1 className="title-script mb-2 mt-0 text-[34px] leading-[1.3] short:text-[30px]">{children}</h1>;
 }
@@ -58,12 +50,26 @@ function Offer({ onPlay, onSkip }: { onPlay(): void; onSkip(): void }) {
   );
 }
 
-function Quiz({ question, tries, onAnswer }: { question: number; tries: number; onAnswer(ok: boolean): void }) {
+/** Input + one button. Nothing here ever says whether an answer is right. */
+function Ask({
+  question,
+  note,
+  dots,
+  submitLabel,
+  onSubmit,
+  secondary,
+}: {
+  question: number;
+  note: string;
+  /** Tries already used / allowed, for the dots; omit for a single-try question. */
+  dots?: { used: number; max: number };
+  submitLabel: string;
+  onSubmit(guess: string, ok: boolean): void;
+  secondary?: { label: string; onClick(): void };
+}) {
   const q = QUESTIONS[question];
   const [guess, setGuess] = useState('');
   const [checking, setChecking] = useState(false);
-  const [wrong, setWrong] = useState(false);
-  const left = MAX_TRIES - tries;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -71,9 +77,8 @@ function Quiz({ question, tries, onAnswer }: { question: number; tries: number; 
     setChecking(true);
     const ok = await isCorrect(guess, q.keywords);
     setChecking(false);
-    setWrong(!ok);
-    if (ok) setGuess('');
-    onAnswer(ok);
+    setGuess('');
+    onSubmit(guess, ok);
   };
 
   if (!q) return null;
@@ -86,62 +91,59 @@ function Quiz({ question, tries, onAnswer }: { question: number; tries: number; 
       <input
         aria-label={q.prompt}
         value={guess}
-        onChange={(e) => {
-          setGuess(e.target.value);
-          setWrong(false);
-        }}
+        onChange={(e) => setGuess(e.target.value)}
         placeholder={q.placeholder}
         autoComplete="off"
         enterKeyHint="done"
         className="mt-5 h-[56px] w-full rounded-2xl border-[1.5px] border-[rgba(242,193,78,.7)] bg-[rgba(255,255,255,.08)] px-4 text-[17px] text-cream-50 placeholder:text-[rgba(217,225,232,.6)] focus:outline-none focus-visible:border-gold-400"
       />
-      <div className="mt-3 flex items-center gap-2" aria-hidden="true">
-        {Array.from({ length: MAX_TRIES }, (_, i) => (
-          <div key={`try${i}`} className={`h-2.5 w-2.5 rounded-full ${i < left ? 'bg-gold-400' : 'bg-[rgba(255,248,236,.25)]'}`} />
-        ))}
-      </div>
-      <p aria-live="polite" className="mb-0 mt-2 min-h-[22px] text-sm font-semibold">
-        {wrong ? (
-          <span className="text-amber-300">Chưa đúng rồi, còn {left} lượt.</span>
-        ) : (
-          <span className="text-mist-200">Bạn có {left} lượt đoán.</span>
-        )}
+      {dots && (
+        <div className="mt-3 flex items-center gap-2" aria-hidden="true">
+          {Array.from({ length: dots.max }, (_, i) => (
+            <div key={`try${i}`} className={`h-2.5 w-2.5 rounded-full ${i < dots.max - dots.used ? 'bg-gold-400' : 'bg-[rgba(255,248,236,.25)]'}`} />
+          ))}
+        </div>
+      )}
+      <p aria-live="polite" className="balance mb-0 mt-2 min-h-[22px] text-sm font-semibold text-mist-200">
+        {note}
       </p>
       <div className="min-h-6 flex-1" />
-      <Button type="submit" disabled={!guess.trim() || checking} iconAfter={<ArrowRightIcon size={20} />}>
-        Trả lời
-      </Button>
+      <div className="flex flex-col gap-3">
+        <Button type="submit" disabled={!guess.trim() || checking} iconAfter={<ArrowRightIcon size={20} />}>
+          {submitLabel}
+        </Button>
+        {secondary && (
+          <Button type="button" variant="secondary" onClick={secondary.onClick}>
+            {secondary.label}
+          </Button>
+        )}
+      </div>
     </form>
   );
 }
 
-function Won({ onNext }: { onNext(): void }) {
-  const anim = useAnim();
+/** The player has locked in guesses; now they open the real gift and come back for the verdict. */
+function Reveal({ onNext }: { onNext(): void }) {
   return (
     <>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        {CONFETTI.map((c) => (
-          <div
-            key={c.id}
-            className={`absolute h-3 w-2 rounded-[2px] ${anim('anim-confetti')}`}
-            style={{ left: c.left, top: c.top, background: c.color, rotate: `${c.rot}deg`, animationDelay: `${c.delay}s` }}
-          />
-        ))}
-      </div>
-      <div className="relative text-center">
-        <Title>Chính xác!</Title>
-        <p className="balance m-0 text-[17px] leading-[1.6] text-mist-200">Bạn được nhận thêm 1 phần quà nữa.</p>
+      <div className="text-center">
+        <Title>Đã chốt đáp án!</Title>
+        <p className="balance m-0 text-[17px] leading-[1.6] text-mist-200">
+          Mình đã ghi lại đáp án của bạn nhưng chưa bật mí đâu nhé.
+        </p>
         <div className="mt-6 rounded-[20px] bg-cream-50 px-5 py-5 text-[#1F2A37] shadow-[0_16px_40px_rgba(0,0,0,.35)]">
           <div className="text-[40px] leading-none" aria-hidden="true">
             🎁
           </div>
-          <div className="mt-2 text-xl font-bold text-red-700">+1 phần quà</div>
-          <p className="balance mb-0 mt-2 text-[15px] leading-normal">Chụp màn hình này gửi Thiện để nhận quà nhé!</p>
+          <div className="mt-2 text-xl font-bold text-red-700">Giờ hãy mở quà ra xem!</div>
+          <p className="balance mb-0 mt-2 text-[15px] leading-normal">
+            Mở món quà thật trên tay bạn, xem bên trong là gì, rồi bấm Tiếp tục để kiểm tra kết quả.
+          </p>
         </div>
       </div>
       <div className="min-h-6 flex-1" />
       <Button onClick={onNext} iconAfter={<ArrowRightIcon size={20} />}>
-        Mở quà thôi
+        Tiếp tục
       </Button>
     </>
   );
@@ -227,7 +229,7 @@ function Wheel({ partner, onSpun, onNext }: { partner?: number; onSpun(i: number
       <div className="min-h-6 flex-1" />
       {landed ? (
         <Button onClick={onNext} iconAfter={<ArrowRightIcon size={20} />}>
-          Mở quà thôi
+          Tiếp tục
         </Button>
       ) : (
         <Button onClick={spin} disabled={spinning}>
@@ -239,13 +241,15 @@ function Wheel({ partner, onSpun, onNext }: { partner?: number; onSpun(i: number
 }
 
 /**
- * Optional bonus game before the gift: answer two questions (5 tries each) for
- * one more gift, or lose and let the wheel pick a colleague to split it with.
- * The outcome is remembered on this device, so reloading does not replay it.
+ * Optional bonus game, played after the photo is sent: guess who owns the gift
+ * (one guess) and what is in it (five guesses), with no feedback; open the real
+ * gift, continue, and only then get the verdict. Right = the honour screen,
+ * wrong = the wheel picks a colleague to split the reward with. The progress is
+ * remembered on this device (a few booleans, never the photo).
  */
 export function Bonus() {
   const go = useFlow((s) => s.go);
-  const [state, setState] = useState<BonusState>(() => loadBonus(QUESTIONS.length));
+  const [state, setState] = useState<BonusState>(() => loadBonus());
   useEffect(() => prefetchModelFiles(), []);
 
   const update = (next: BonusState) => {
@@ -254,21 +258,12 @@ export function Bonus() {
   };
   const toGift = () => go('welcome');
 
-  const answer = (ok: boolean) => {
-    if (state.phase !== 'quiz') return;
-    if (ok) {
-      const nextQ = state.question + 1;
-      update(nextQ >= QUESTIONS.length ? { phase: 'won' } : { phase: 'quiz', question: nextQ, tries: 0 });
-    } else {
-      const tries = state.tries + 1;
-      update(tries >= MAX_TRIES ? { phase: 'lost' } : { ...state, tries });
-    }
-  };
-
   // Chose "Sống an phận" earlier: straight to the gift.
   useEffect(() => {
     if (state.phase === 'skipped') go('welcome');
   }, [state.phase, go]);
+
+  if (state.phase === 'won') return <Honor onNext={toGift} />;
 
   return (
     <Screen label="Trò chơi nhận thêm quà">
@@ -278,17 +273,47 @@ export function Bonus() {
       <SwingingSanta size="sm" className="left-[26px]" />
       <div className="relative z-10 flex flex-1 flex-col px-6 pb-[calc(28px+var(--safe-bottom))] pt-[calc(150px+var(--safe-top))] short:pb-[calc(16px+var(--safe-bottom))] short:pt-[calc(130px+var(--safe-top))]">
         {state.phase === 'offer' && (
-          <Offer
-            onPlay={() => update({ phase: 'quiz', question: 0, tries: 0 })}
-            onSkip={() => {
-              update({ phase: 'skipped' });
-            }}
+          <Offer onPlay={() => update({ phase: 'owner' })} onSkip={() => update({ phase: 'skipped' })} />
+        )}
+        {state.phase === 'owner' && (
+          <Ask
+            key="owner"
+            question={0}
+            note="Chỉ được đoán 1 lần duy nhất, nghĩ kỹ rồi hãy gửi nhé."
+            submitLabel="Chốt đáp án"
+            onSubmit={(_g, ok) => update({ phase: 'gift', ownerOk: ok, tries: 0, hit: false })}
           />
         )}
-        {state.phase === 'quiz' && (
-          <Quiz key={state.question} question={state.question} tries={state.tries} onAnswer={answer} />
+        {state.phase === 'gift' && (
+          <Ask
+            key="gift"
+            question={1}
+            note={
+              state.tries === 0
+                ? `Bạn có ${MAX_TRIES} lượt đoán. Mình chưa báo đúng sai đâu.`
+                : `Đã ghi lại ${state.tries}/${MAX_TRIES} đáp án. Thử thêm cái nữa nhé!`
+            }
+            dots={{ used: state.tries, max: MAX_TRIES }}
+            submitLabel="Gửi đáp án"
+            onSubmit={(_g, ok) => {
+              const tries = state.tries + 1;
+              const hit = state.hit || ok;
+              update(
+                tries >= MAX_TRIES
+                  ? { phase: 'reveal', ownerOk: state.ownerOk, hit }
+                  : { phase: 'gift', ownerOk: state.ownerOk, tries, hit },
+              );
+            }}
+            secondary={
+              state.tries > 0
+                ? { label: 'Chốt rồi, đi mở quà', onClick: () => update({ phase: 'reveal', ownerOk: state.ownerOk, hit: state.hit }) }
+                : undefined
+            }
+          />
         )}
-        {state.phase === 'won' && <Won onNext={toGift} />}
+        {state.phase === 'reveal' && (
+          <Reveal onNext={() => update(verdict(state) === 'won' ? { phase: 'won' } : { phase: 'lost' })} />
+        )}
         {state.phase === 'lost' && (
           <Wheel partner={state.partner} onSpun={(i) => update({ phase: 'lost', partner: i })} onNext={toGift} />
         )}

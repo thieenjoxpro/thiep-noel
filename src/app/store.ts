@@ -1,9 +1,8 @@
 import { create } from 'zustand';
-import { BONUS_READY } from '../features/bonus/answers';
 import type { Box, Offset } from '../features/face/cropMath';
 
-/** 'bonus' is the optional quiz before the gift; 'welcome' is the gift screen (closed, then opened with the message). */
-export type Step = 'bonus' | 'welcome' | 'photo' | 'processing' | 'crop' | 'manualCrop' | 'team' | 'fortune';
+/** 'landing' is the Merry Xmas page; 'bonus' the optional quiz (after the photo); 'welcome' the gift screen (closed, then opened with the message). */
+export type Step = 'landing' | 'bonus' | 'welcome' | 'photo' | 'processing' | 'crop' | 'manualCrop' | 'team' | 'fortune';
 export type FlowError = 'no-face' | 'camera-denied' | 'model-failed' | 'too-slow';
 export type Stage = 'load' | 'detect' | 'segment';
 export type { Box };
@@ -58,15 +57,14 @@ const initialImageState = {
 export const clampZoom = (z: number): number => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
 
 /** Steps that hold no image: arriving there releases everything. */
-const IMAGE_FREE: ReadonlySet<Step> = new Set<Step>(['bonus', 'welcome', 'photo']);
+const IMAGE_FREE: ReadonlySet<Step> = new Set<Step>(['landing', 'photo']);
 
 export function closeBitmaps(...bitmaps: Array<ImageBitmap | undefined>): void {
   for (const b of new Set(bitmaps)) b?.close();
 }
 
 export const useFlow = create<FlowState>()((set, get) => ({
-  // The bonus game shows first, once its answers are filled in (features/bonus/answers.ts).
-  step: BONUS_READY ? 'bonus' : 'welcome',
+  step: 'landing',
   runId: 0,
   giftOpened: false,
   ...initialImageState,

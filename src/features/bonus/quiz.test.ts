@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { isCorrect, MAX_TRIES, normalize, parseBonus, phrases, pickPartner, sha256, wheelRotation } from './quiz';
+import { isCorrect, MAX_TRIES, normalize, parseBonus, phrases, pickPartner, sha256, verdict, wheelRotation } from './quiz';
 
 const hex = sha256;
 /** SHA-256 of "thien", computed independently (e.g. `printf thien | sha256sum`). */
@@ -61,22 +61,41 @@ describe('wheel', () => {
 });
 
 describe('parseBonus', () => {
-  it('starts fresh without (valid) saved state', () => {
-    expect(parseBonus(null, 2)).toEqual({ phase: 'offer' });
-    expect(parseBonus('{oops', 2)).toEqual({ phase: 'offer' });
-    expect(parseBonus('{"phase":"cheat"}', 2)).toEqual({ phase: 'offer' });
+  it('defaults to the offer for missing or broken data', () => {
+    expect(parseBonus(null)).toEqual({ phase: 'offer' });
+    expect(parseBonus('{oops')).toEqual({ phase: 'offer' });
+    expect(parseBonus('{"phase":"cheat"}')).toEqual({ phase: 'offer' });
+    expect(parseBonus('{"phase":"quiz","question":1,"tries":3}')).toEqual({ phase: 'offer' });
   });
 
-  it('restores every saved phase', () => {
-    expect(parseBonus('{"phase":"skipped"}', 2)).toEqual({ phase: 'skipped' });
-    expect(parseBonus('{"phase":"won"}', 2)).toEqual({ phase: 'won' });
-    expect(parseBonus('{"phase":"lost"}', 2)).toEqual({ phase: 'lost' });
-    expect(parseBonus('{"phase":"lost","partner":4}', 2)).toEqual({ phase: 'lost', partner: 4 });
-    expect(parseBonus('{"phase":"quiz","question":1,"tries":3}', 2)).toEqual({ phase: 'quiz', question: 1, tries: 3 });
+  it('restores each saved phase', () => {
+    expect(parseBonus('{"phase":"skipped"}')).toEqual({ phase: 'skipped' });
+    expect(parseBonus('{"phase":"owner"}')).toEqual({ phase: 'owner' });
+    expect(parseBonus('{"phase":"won"}')).toEqual({ phase: 'won' });
+    expect(parseBonus('{"phase":"lost"}')).toEqual({ phase: 'lost' });
+    expect(parseBonus('{"phase":"lost","partner":4}')).toEqual({ phase: 'lost', partner: 4 });
+    expect(parseBonus('{"phase":"gift","ownerOk":true,"tries":3,"hit":false}')).toEqual({
+      phase: 'gift',
+      ownerOk: true,
+      tries: 3,
+      hit: false,
+    });
+    expect(parseBonus('{"phase":"reveal","ownerOk":true,"hit":true}')).toEqual({ phase: 'reveal', ownerOk: true, hit: true });
   });
 
-  it('rejects out-of-range quiz progress', () => {
-    expect(parseBonus('{"phase":"quiz","question":2,"tries":0}', 2)).toEqual({ phase: 'offer' });
-    expect(parseBonus(`{"phase":"quiz","question":0,"tries":${MAX_TRIES}}`, 2)).toEqual({ phase: 'offer' });
+  it('a gift phase with every try used goes to the reveal', () => {
+    expect(parseBonus(`{"phase":"gift","ownerOk":false,"tries":${MAX_TRIES},"hit":true}`)).toEqual({
+      phase: 'reveal',
+      ownerOk: false,
+      hit: true,
+    });
+  });
+});
+
+describe('verdict', () => {
+  it('needs both answers right', () => {
+    expect(verdict({ ownerOk: true, hit: true })).toBe('won');
+    expect(verdict({ ownerOk: true, hit: false })).toBe('lost');
+    expect(verdict({ ownerOk: false, hit: true })).toBe('lost');
   });
 });
