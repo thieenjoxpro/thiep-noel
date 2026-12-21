@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CREW } from '../features/team/crew';
 import { fakeBitmap } from '../test/fakes';
 import { media } from '../test/setup';
 
@@ -117,7 +118,7 @@ describe('bonus game', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
     expect(await screen.findByRole('heading', { name: 'Tiếc ghê!' })).toBeInTheDocument();
     expect(saved()).toEqual({ phase: 'lost' });
-    expect(screen.getByTestId('wheel').querySelectorAll('img')).toHaveLength(21);
+    expect(screen.getByTestId('wheel').querySelectorAll('img')).toHaveLength(CREW.length);
     await userEvent.click(screen.getByRole('button', { name: 'Quay' }));
     expect(await screen.findByRole('heading', { name: 'Chia đôi nha!' })).toBeInTheDocument();
     expect(screen.getByAltText('Người được chọn')).toHaveAttribute('src', expect.stringMatching(/^\/team\/\d\d\.webp$/));
