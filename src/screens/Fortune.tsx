@@ -7,6 +7,7 @@ import { Toast } from '../components/Toast';
 import { useCardSaver } from '../features/export/useCardSaver';
 import { drawFortune, FORTUNES } from '../features/fortune/fortunes';
 import { listenForShake, requestMotionPermission } from '../features/fortune/shake';
+import { SnowGlobe, type SnowGlobeHandle } from '../features/globe/SnowGlobe';
 import { HattedFace } from '../features/team/Elf';
 import { useBitmapUrl } from '../lib/image/useBitmapUrl';
 import { useAnim } from '../lib/motion';
@@ -16,43 +17,6 @@ export const SHAKE_MS = 1200;
 
 const hasMotionPermissionApi = () =>
   typeof DeviceMotionEvent !== 'undefined' && 'requestPermission' in (DeviceMotionEvent as object);
-
-function Tube() {
-  const sticks = [
-    [34, 14, 70],
-    [46, 4, 80],
-    [58, 18, 66],
-    [78, 8, 76],
-    [90, 20, 64],
-  ] as const;
-  return (
-    <svg aria-hidden="true" viewBox="0 0 130 200" width="130" height="200" className="block">
-      {sticks.map(([x, y, h]) => (
-        <g key={x}>
-          <rect x={x} y={y} width="6" height={h} rx="2" fill="#E8C98E" />
-          <rect x={x} y={y} width="6" height="10" fill="#D4252F" />
-        </g>
-      ))}
-      <path d="M22 64 H108 L102 192 H28 Z" fill="#B81D26" />
-      <path d="M22 64 H108 L107 78 H23 Z" fill="#F2C14E" />
-      <path d="M26 172 H104 L103 186 H27 Z" fill="#F2C14E" />
-      <ellipse cx="65" cy="64" rx="43" ry="8" fill="#7A1218" />
-      <circle cx="65" cy="124" r="26" fill="#F2C14E" />
-      <circle cx="65" cy="124" r="21" fill="none" stroke="#B81D26" strokeWidth="2" />
-      <text
-        x="65"
-        y="130"
-        textAnchor="middle"
-        fontSize="17"
-        fontWeight="700"
-        fill="#B81D26"
-        fontFamily="'Be Vietnam Pro', system-ui, sans-serif"
-      >
-        LỘC
-      </text>
-    </svg>
-  );
-}
 
 const TILES = [
   ['health', 'Sức khoẻ'],
@@ -73,6 +37,7 @@ export function Fortune() {
   const [toast, setToast] = useState<string | null>(null);
   const hideToast = useCallback(() => setToast(null), []);
   const timer = useRef<number | undefined>(undefined);
+  const globeRef = useRef<SnowGlobeHandle>(null);
   const motionAsked = useRef(false);
   const stopMotion = useRef<(() => void) | null>(null);
   const fortune = index === undefined ? undefined : FORTUNES[index];
@@ -87,6 +52,7 @@ export function Fortune() {
     if (shaking) return;
     setShaking(true);
     setSaved(false);
+    globeRef.current?.shake();
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       useFlow.setState({ fortune: drawFortune(useFlow.getState().fortune) });
@@ -128,35 +94,21 @@ export function Fortune() {
   };
 
   return (
-    <StepScreen label="Bước 4: lắc quẻ" step={4}>
+    <StepScreen label="Bước 4: lắc quẻ" step={4} crowd>
       <MusicButton className="absolute right-0 top-[72px] short:top-[64px]" />
       <h1 className="title-script mb-0.5 mt-[22px] text-[32px] leading-[1.3] short:mt-2 short:text-[28px]">Lắc quẻ 2027</h1>
       <p className={`m-0 text-[15px] leading-normal text-mist-200 short:text-sm ${fortune || shaking ? 'tiny:hidden' : ''}`}>
-        Chạm vào ống quẻ hoặc lắc điện thoại để xin quẻ đầu năm.
+        Chạm quả cầu hoặc lắc máy để xin quẻ đầu năm.
       </p>
 
-      <div className="relative mt-1.5 flex h-[140px] flex-none justify-center short:h-[110px] tiny:h-[92px]">
-        {fortune && !shaking && (
-          <div
-            key={fortune.no}
-            aria-hidden="true"
-            className={`absolute left-[calc(50%+19px)] top-0 h-[100px] w-2.5 origin-bottom rotate-[24deg] rounded-[3px] bg-[#E8C98E] short:h-[80px] tiny:h-[64px] ${anim('anim-rise')}`}
-          >
-            <div className="h-[18px] rounded-t-[3px] bg-red-600" />
-            <div className="mt-2 w-3 text-center text-[10px] font-bold text-[#7A1218] [writing-mode:vertical-rl]">{fortune.no}</div>
-          </div>
-        )}
+      <div className="relative mt-1.5 flex h-[160px] flex-none justify-center short:h-[128px] tiny:h-[104px]">
         <button
           type="button"
-          aria-label="Lắc ống quẻ"
+          aria-label="Lắc quả cầu tuyết"
           onClick={shake}
-          className="rounded-2xl [-webkit-tap-highlight-color:transparent]"
+          className={`h-[160px] w-[160px] rounded-full [-webkit-tap-highlight-color:transparent] short:h-[128px] short:w-[128px] tiny:h-[104px] tiny:w-[104px] ${shaking ? anim('anim-tube-shake') : ''}`}
         >
-          <div className={`h-[140px] w-[130px] short:h-[110px] tiny:h-[92px] ${shaking ? anim('anim-tube-shake') : ''}`}>
-            <div className="origin-top scale-[.7] short:scale-[.55] tiny:scale-[.46]">
-              <Tube />
-            </div>
-          </div>
+          <SnowGlobe ref={globeRef} face={face} />
         </button>
       </div>
 
@@ -166,7 +118,7 @@ export function Fortune() {
         )}
         {!shaking && !fortune && (
           <p className="m-0 flex h-[120px] items-center justify-center text-base font-semibold text-gold-400">
-            Chạm vào ống để xin quẻ nhé!
+            Chạm vào quả cầu để xin quẻ nhé!
           </p>
         )}
         {!shaking && fortune && (

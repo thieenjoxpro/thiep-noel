@@ -69,7 +69,7 @@ describe('flow', () => {
     expect(play).toHaveBeenCalledOnce();
     expect(await screen.findByRole('button', { name: 'Tắt nhạc' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Vào gặp cả phòng/ }));
-    expect(screen.getByRole('heading', { name: 'Cho mặt bạn vào đội' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Gửi khuôn mặt của bạn' })).toBeInTheDocument();
     expect(screen.getByText('Bước 1/4')).toBeInTheDocument();
     expect(screen.getByText('Không lưu ảnh')).toBeInTheDocument();
   });
@@ -159,7 +159,7 @@ describe('flow', () => {
       render(<App />);
       expect(screen.getByText('Bước 4/4')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Lưu thiệp và quẻ/ })).toBeDisabled();
-      await userEvent.click(screen.getByRole('button', { name: 'Lắc ống quẻ' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Lắc quả cầu tuyết' }));
       expect(screen.getByText('Đang lắc... lộc lộc lộc!')).toBeInTheDocument();
       await act(async () => vi.advanceTimersByTime(1200));
       const first = useFlow.getState().fortune;
@@ -190,7 +190,7 @@ describe('flow', () => {
     useFlow.setState({ step: 'team', source, cutout, face, zoom: 1.7 });
     render(<App />);
     act(() => useFlow.getState().go('photo'));
-    expect(screen.getByRole('heading', { name: 'Cho mặt bạn vào đội' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Gửi khuôn mặt của bạn' })).toBeInTheDocument();
     expect(source.close).toHaveBeenCalled();
     expect(cutout.close).toHaveBeenCalled();
     expect(face.close).toHaveBeenCalled();
@@ -207,7 +207,7 @@ describe('flow', () => {
       window.history.pushState({ step: 'photo' }, '');
     });
     act(() => window.history.back());
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Cho mặt bạn vào đội' })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Gửi khuôn mặt của bạn' })).toBeInTheDocument());
   });
 });
 

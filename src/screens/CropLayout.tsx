@@ -14,7 +14,7 @@ interface Props {
 const COPY = {
   auto: {
     badge: 'Đã tìm thấy khuôn mặt',
-    text: 'Nền đã được tách tự động. Kéo thanh bên dưới để phóng to hoặc thu nhỏ.',
+    text: 'Mình đã cắt khuôn mặt ra khỏi nền để bạn nhập đoàn. Kéo thanh bên dưới để phóng to hoặc thu nhỏ.',
     badgeClass: 'bg-[rgba(76,195,138,.16)] text-success-300',
     Icon: CheckIcon,
   },
@@ -62,7 +62,7 @@ export function CropLayout({ mode }: Props) {
   };
 
   return (
-    <StepScreen label="Bước 2: căn chỉnh" step={2}>
+    <StepScreen label="Bước 2: căn chỉnh" step={2} crowd>
       <div
         className={`mt-[30px] flex items-center gap-2 self-start rounded-full py-1.5 pl-2 pr-3 text-[13px] font-semibold short:mt-3 short:py-1 ${badgeClass}`}
       >

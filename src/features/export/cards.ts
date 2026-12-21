@@ -1,6 +1,8 @@
 import { type AnyContext2D, context2d, makeCanvas, toBlob } from '../../lib/image/canvas';
 import { mulberry32 } from '../../lib/random';
 import type { Fortune } from '../fortune/fortunes';
+import { createParticles } from '../globe/particles';
+import { createGlobeRenderer } from '../globe/renderer';
 import { CREW, TEAM_SIZE, YOU } from '../team/crew';
 import { CROWN_PATH, HAT_PATH } from '../team/shapes';
 import { wrapLines } from './wrap';
@@ -226,15 +228,14 @@ export async function composeFortuneCard(face: ImageBitmap | null, f: Fortune): 
   drawSky(ctx, 2027);
   centerText(ctx, 'Lắc quẻ 2027', 160, `400 92px ${SCRIPT}`, '#F2C14E', true);
 
-  const r = 120;
-  const cy = 345;
-  drawFace(ctx, face, CARD_W / 2, cy, r, 10, '#F2C14E');
-  drawHat(ctx, CARD_W / 2 - r * 1.04, cy - r - r * 0.6, r * 2 * 0.98);
+  // The snow globe with the user's face, as on screen.
+  const globe = 300;
+  createGlobeRenderer(globe, face).draw(ctx, createParticles(160, mulberry32(25)), (CARD_W - globe) / 2, 190);
 
   // Cream card.
   const x = 70;
   const w = CARD_W - 2 * x;
-  const top = 510;
+  const top = 520;
   rect(ctx, x, top, w, 770, '#FFF8EC', 48);
 
   ctx.textAlign = 'left';

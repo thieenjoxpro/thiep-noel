@@ -160,7 +160,6 @@ function OpenedGift() {
           Chúc bạn một mùa Giáng sinh thật ấm, năm mới khoẻ mạnh, nhiều niềm vui và bớt deadline. Cả phòng đang đội nón
           Noel chạy loạn xạ ở trong này để chờ bạn đó!
         </p>
-        <div className="mt-2.5 text-right font-script text-xl text-red-700 short:mt-1">Thiện</div>
       </div>
 
       <div className="min-h-5 flex-1 short:min-h-2" />
