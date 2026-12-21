@@ -106,7 +106,7 @@ describe('flow', () => {
     expect(screen.getByText('Sắp mở rồi, chạm thêm lần nữa!')).toBeInTheDocument();
     await userEvent.click(box);
     expect(screen.getByRole('heading', { name: 'Ho ho ho!' })).toBeInTheDocument();
-    expect(screen.getByText('Giáng sinh an lành, gửi bạn!')).toBeInTheDocument();
+    expect(screen.getByText('Giáng sinh an lành, gửi bạn và mọi người!')).toBeInTheDocument();
     expect(screen.getByText('Ảnh của bạn chỉ xử lý trên máy, không lưu lại')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Tắt nhạc' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Lắc quẻ năm 2027/ }));
