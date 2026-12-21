@@ -68,7 +68,7 @@ function ClosedGift({ taps, onTap }: { taps: number; onTap(): void }) {
     <div className="flex flex-col items-center text-center">
       <h1 className="title-script mb-2 mt-0 text-[36px] leading-[1.3] short:text-[30px]">Thiệp Giáng sinh dành cho bạn!</h1>
       <p className="balance m-0 text-base leading-[1.55] text-mist-200">
-        Một tấm thiệp chúc mừng đang nằm trong hộp quà này. Mở ra xem ai gửi gì cho bạn nhé!
+        Một tấm thiệp chúc mừng đang nằm trong hộp quà này. Mở ra xem lời chúc Giáng sinh mình dành cho bạn nhé!
       </p>
       <button
         type="button"
@@ -154,10 +154,10 @@ function OpenedGift() {
       </div>
 
       <div className="relative mt-3 rounded-[20px] bg-cream-50 px-5 pb-[18px] pt-5 text-[#1F2A37] shadow-[0_16px_40px_rgba(0,0,0,.35)] short:px-4 short:pt-4">
-        <div className="text-[13px] font-semibold text-red-700">Giáng sinh an lành, gửi bạn!</div>
+        <div className="text-[13px] font-semibold text-red-700">Giáng sinh an lành, gửi bạn và mọi người!</div>
         <p className="mb-0 mt-2 text-[15px] leading-[1.6] short:text-[14px] short:leading-[1.5]">
-          Chúc bạn một mùa Giáng sinh thật ấm, năm mới khoẻ mạnh, nhiều niềm vui và bớt deadline. Cả phòng gửi bạn
-          một cái ôm thật chặt. Giờ lắc quẻ xem năm 2027 của bạn ra sao nhé!
+          Chúc bạn và cả phòng một mùa Giáng sinh thật ấm, năm mới khoẻ mạnh, nhiều niềm vui và bớt deadline. Mình
+          gửi mỗi người một cái ôm thật chặt. Giờ lắc quẻ xem năm 2027 của bạn ra sao nhé!
         </p>
       </div>
 
