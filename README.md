@@ -89,7 +89,7 @@ player's own cut-out face and the winner theme. Otherwise a wheel of the team
 picks who the prize is split with. Accents, case and extra words do not matter (a guess is right when it
 contains an accepted keyword).
 
-- **Winner theme:** the audio file is not in the repo (it is copyrighted). Put your own licensed track at
+- **Winner theme:** `public/audio/assemble.mp3` (30 s, supplied by the owner, who is responsible for its licence). To replace it, put another track at
   `public/audio/assemble.mp3`; without it the honour screen is silent and the background music continues.
 - Answers live in `src/features/bonus/answers.ts` as SHA-256 hashes of the normalised keywords (the
   file has a one-line command to hash a new one). Hashing only keeps them from being read at a glance
