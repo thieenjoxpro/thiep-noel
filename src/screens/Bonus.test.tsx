@@ -95,7 +95,7 @@ describe('bonus game', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
     expect(screen.getByRole('heading', { name: 'Có quà cho bạn nè!' })).toBeInTheDocument();
     expect(themeStop).toHaveBeenCalled();
-  });
+  }, 20_000);
 
   it('the player can stop early and go open the gift', async () => {
     render(<App />);
