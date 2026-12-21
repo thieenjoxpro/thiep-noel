@@ -89,7 +89,7 @@ player's own cut-out face and the winner theme. Otherwise a wheel of the team
 picks who the prize is split with. Accents, case and extra words do not matter (a guess is right when it
 contains an accepted keyword).
 
-- **Winner theme:** the audio file is not in the repo (it is copyrighted). Put your own licensed track at
+- **Winner theme:** `public/audio/assemble.mp3` (30 s, supplied by the owner, who is responsible for its licence). To replace it, put another track at
   `public/audio/assemble.mp3`; without it the honour screen is silent and the background music continues.
 - Answers live in `src/features/bonus/answers.ts` as SHA-256 hashes of the normalised keywords (the
   file has a one-line command to hash a new one). Hashing only keeps them from being read at a glance
@@ -112,7 +112,7 @@ src/
   app/        App.tsx, store.ts (Zustand flow state), history.ts (Back button ↔ steps)
   components/ Button, IconButton, Progress, Chip, Toast, Bauble, StepHeader, Screen, InAppBanner, icons
   decor/      Garland, Snowfall, SwingingSanta, RunningReindeer, Hills, Moon
-  screens/    Bonus, Gift, Photo, Processing, Crop/ManualCrop (CropLayout), Team, Fortune
+  screens/    Bonus, Gift, Photo, Processing, Crop/ManualCrop (CropLayout), Fortune, Landing, Honor
   features/
     camera/   useCamera.ts
     face/     vision.ts (lazy MediaPipe), detector.ts, segmenter.ts, pipeline.ts, cropMath.ts,
@@ -134,7 +134,7 @@ src/
 3. **Crop:** square of 1.9 × max(w, h), lifted by 0.15 × h, shifted (not shrunk) to stay inside the image.
 4. **Segment:** `ImageSegmenter` (selfie segmenter) on the 512×512 crop. Confidence mask → 2px box blur →
    `smoothstep(0.35, 0.65)` → alpha. Fallback (model failed, slow device): 12px-feathered oval.
-5. **Zoom/pan** only change a transform; the 512×512 face is baked on "Nhập đoàn".
+5. **Zoom/pan** only change a transform; the 512×512 face is baked on "Tiếp tục" in the crop step.
 
 ### Decisions and tradeoffs
 

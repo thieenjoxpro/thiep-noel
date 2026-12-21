@@ -125,6 +125,14 @@ export function loadBonus(): BonusState {
 /** Both answers right → won; anything else → the wheel. */
 export const verdict = (s: { ownerOk: boolean; hit: boolean }): 'won' | 'lost' => (s.ownerOk && s.hit ? 'won' : 'lost');
 
+export function clearBonus(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Nothing stored, nothing to forget.
+  }
+}
+
 export function saveBonus(state: BonusState): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));

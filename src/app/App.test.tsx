@@ -14,11 +14,9 @@ vi.mock('../lib/image/normalize', () => ({
 }));
 vi.mock('../features/face/composeFace', () => ({ composeFace: vi.fn(async () => fakeBitmap()) }));
 const png = () => new Blob(['png'], { type: 'image/png' });
-const composeTeamCard = vi.fn(async (_face: ImageBitmap | null) => png());
 const composeFortuneCard = vi.fn(async (_face: ImageBitmap | null, _f: unknown) => png());
 const saveImage = vi.fn(async (_b: Blob, _before?: () => void) => 'downloaded');
 vi.mock('../features/export/cards', () => ({
-  composeTeamCard: (f: ImageBitmap | null) => composeTeamCard(f),
   composeFortuneCard: (f: ImageBitmap | null, x: unknown) => composeFortuneCard(f, x),
 }));
 vi.mock('../features/export/saveShare', () => ({
@@ -39,7 +37,6 @@ beforeEach(() => {
   window.history.replaceState(null, '');
   processPhoto.mockReset();
   saveImage.mockClear();
-  composeTeamCard.mockClear();
   composeFortuneCard.mockClear();
   play.mockClear();
 });
@@ -53,33 +50,67 @@ const pickFile = async (container: HTMLElement) => {
 };
 
 describe('flow', () => {
-  it('landing → "Bắt đầu nào" starts the music and opens Photo', async () => {
+  it('landing → "Bắt đầu nào" → permissions → Photo', async () => {
+    const stop = vi.fn();
+    const getUserMedia = vi.fn().mockResolvedValue({ getTracks: () => [{ stop }] });
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia } });
     render(<App />);
     expect(screen.getByRole('heading', { name: /Merry\s+Xmas!/ })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Bắt đầu nào/ }));
+    expect(screen.getByRole('heading', { name: 'Bật các giác quan nào!' })).toBeInTheDocument();
+    expect(play).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Cho phép và bắt đầu' }));
+    expect(await screen.findByText('Nhạc đang phát. Hãy tăng âm lượng cho đủ nghe nhé!')).toBeInTheDocument();
     expect(play).toHaveBeenCalledOnce();
+    expect(getUserMedia).toHaveBeenCalledOnce();
+    expect(stop).toHaveBeenCalled(); // the camera is released at once
+    await userEvent.click(screen.getByRole('button', { name: /Tiếp tục/ }));
     expect(screen.getByRole('heading', { name: 'Gửi khuôn mặt của bạn' })).toBeInTheDocument();
     expect(screen.getByText('Bước 1/4')).toBeInTheDocument();
     expect(screen.getByText('Không lưu ảnh')).toBeInTheDocument();
   });
 
-  it('gift opens after three taps, then "Vào gặp cả phòng" → Team', async () => {
+  it('permissions: "Để sau" skips everything and nothing is requested', async () => {
+    const getUserMedia = vi.fn();
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia } });
+    useFlow.setState({ step: 'permissions' });
+    render(<App />);
+    await userEvent.click(screen.getByRole('button', { name: 'Để sau' }));
+    expect(screen.getByRole('heading', { name: 'Gửi khuôn mặt của bạn' })).toBeInTheDocument();
+    expect(play).not.toHaveBeenCalled();
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it('permissions: a denied camera is explained, the game goes on', async () => {
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: vi.fn().mockRejectedValue(new DOMException('denied', 'NotAllowedError')) },
+    });
+    useFlow.setState({ step: 'permissions' });
+    render(<App />);
+    await userEvent.click(screen.getByRole('button', { name: 'Cho phép và bắt đầu' }));
+    expect(await screen.findByText(/Chưa mở được camera/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Tiếp tục/ }));
+    expect(screen.getByRole('heading', { name: 'Gửi khuôn mặt của bạn' })).toBeInTheDocument();
+  });
+
+  it('gift opens after three taps, then "Lắc quẻ năm 2027" → Fortune', async () => {
     useFlow.setState({ step: 'welcome', face: fakeBitmap() });
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Có quà cho bạn nè!' })).toBeInTheDocument();
-    const box = screen.getByRole('button', { name: 'Chạm để mở hộp quà' });
-    expect(screen.getByText('Chạm vào hộp quà 3 lần để mở')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Thiệp Giáng sinh dành cho bạn!' })).toBeInTheDocument();
+    const box = screen.getByRole('button', { name: 'Chạm để mở thiệp chúc mừng' });
+    expect(screen.getByText('Chạm vào hộp 3 lần để mở thiệp')).toBeInTheDocument();
     await userEvent.click(box);
     expect(screen.getByText('Hộp đang rung... chạm tiếp!')).toBeInTheDocument();
     await userEvent.click(box);
-    expect(screen.getByText('Sắp bung rồi, chạm thêm lần nữa!')).toBeInTheDocument();
+    expect(screen.getByText('Sắp mở rồi, chạm thêm lần nữa!')).toBeInTheDocument();
     await userEvent.click(box);
     expect(screen.getByRole('heading', { name: 'Ho ho ho!' })).toBeInTheDocument();
-    expect(screen.getByText('Gửi người may mắn bốc trúng quà của mình,')).toBeInTheDocument();
+    expect(screen.getByText('Giáng sinh an lành, gửi bạn!')).toBeInTheDocument();
     expect(screen.getByText('Ảnh của bạn chỉ xử lý trên máy, không lưu lại')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Tắt nhạc' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Vào gặp cả phòng/ }));
-    expect(screen.getByRole('heading', { name: 'Cả phòng chào bạn!' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Lắc quẻ năm 2027/ }));
+    expect(screen.getByRole('heading', { name: 'Lắc quẻ 2027' })).toBeInTheDocument();
   });
 
   it('library photo with a detectable face → Crop with "Đã tìm thấy khuôn mặt"', async () => {
@@ -128,35 +159,17 @@ describe('flow', () => {
     expect(useFlow.getState().error).toBe('camera-denied');
   });
 
-  it('crop → "Nhập đoàn" → the quiz offer; browser Back returns to crop', async () => {
+  it('crop → "Tiếp tục" → the quiz offer; browser Back returns to crop', async () => {
     useFlow.setState({ step: 'crop', source: fakeBitmap(1000, 800), cutout: fakeBitmap() });
     render(<App />);
     expect(screen.getByLabelText('Phóng to')).toHaveValue('120');
     await userEvent.click(screen.getByRole('button', { name: 'Phóng to thêm' }));
     expect(useFlow.getState().zoom).toBeCloseTo(1.3);
-    await userEvent.click(screen.getByRole('button', { name: /Nhập đoàn/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Tiếp tục/ }));
     expect(await screen.findByRole('heading', { name: 'Khoan đã!' })).toBeInTheDocument();
     expect(useFlow.getState().face).toBeDefined();
     act(() => window.history.back());
     await waitFor(() => expect(screen.getByText('Đã tìm thấy khuôn mặt')).toBeInTheDocument());
-  });
-
-  it('team shows every colleague photo from /team/', () => {
-    useFlow.setState({ step: 'team', face: fakeBitmap() });
-    const { container } = render(<App />);
-    const srcs = Array.from(container.querySelectorAll('img')).map((i) => i.getAttribute('src'));
-    expect(srcs.filter((s) => s?.startsWith('/team/'))).toHaveLength(19);
-  });
-
-  it('team "Lưu ảnh cả đội" saves the team card', async () => {
-    const face = fakeBitmap();
-    useFlow.setState({ step: 'team', face });
-    render(<App />);
-    await userEvent.click(screen.getByRole('button', { name: 'Lưu ảnh cả đội' }));
-    await waitFor(() => expect(saveImage).toHaveBeenCalledOnce());
-    expect(composeTeamCard).toHaveBeenCalledWith(face);
-    expect(await screen.findByRole('button', { name: 'Đã lưu ảnh cả đội' })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Đã lưu ảnh vào máy');
   });
 
   it('fortune: tap the tube → a fortune after the shake, never the same twice; save the card', async () => {
@@ -183,8 +196,6 @@ describe('flow', () => {
       expect(composeFortuneCard).toHaveBeenCalled();
       expect(await screen.findByRole('button', { name: /Đã lưu thiệp vào máy/ })).toBeInTheDocument();
 
-      await userEvent.click(screen.getByRole('button', { name: 'Xem cả phòng' }));
-      expect(screen.getByRole('heading', { name: 'Cả phòng chào bạn!' })).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }
@@ -194,7 +205,7 @@ describe('flow', () => {
     const source = fakeBitmap(1000, 800);
     const cutout = fakeBitmap();
     const face = fakeBitmap();
-    useFlow.setState({ step: 'team', source, cutout, face, zoom: 1.7 });
+    useFlow.setState({ step: 'fortune', source, cutout, face, zoom: 1.7 });
     render(<App />);
     act(() => useFlow.getState().go('photo'));
     expect(screen.getByRole('heading', { name: 'Gửi khuôn mặt của bạn' })).toBeInTheDocument();
@@ -210,11 +221,37 @@ describe('flow', () => {
     useFlow.setState({ step: 'photo' });
     render(<App />);
     act(() => {
-      window.history.pushState({ step: 'team' }, '');
+      window.history.pushState({ step: 'fortune' }, '');
       window.history.pushState({ step: 'photo' }, '');
     });
     act(() => window.history.back());
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Gửi khuôn mặt của bạn' })).toBeInTheDocument());
+  });
+});
+
+describe('restart', () => {
+  it('fortune "Chơi lại từ đầu" forgets the saved game and goes back to the landing page', async () => {
+    const face = fakeBitmap();
+    localStorage.setItem('thiep-noel:bonus', JSON.stringify({ phase: 'lost', partner: 3 }));
+    useFlow.setState({ step: 'fortune', face, giftOpened: true, fortune: 4 });
+    render(<App />);
+    await userEvent.click(screen.getByRole('button', { name: 'Chơi lại từ đầu' }));
+    expect(screen.getByRole('heading', { name: /Merry\s+Xmas!/ })).toBeInTheDocument();
+    expect(localStorage.getItem('thiep-noel:bonus')).toBeNull();
+    expect(face.close).toHaveBeenCalled();
+    const s = useFlow.getState();
+    expect([s.face, s.giftOpened, s.fortune]).toEqual([undefined, false, undefined]);
+  });
+
+  it('landing offers to clear an old result only when one is saved', async () => {
+    const first = render(<App />);
+    expect(screen.queryByRole('button', { name: /Xoá kết quả cũ/ })).not.toBeInTheDocument();
+    first.unmount();
+    localStorage.setItem('thiep-noel:bonus', JSON.stringify({ phase: 'won' }));
+    render(<App />);
+    await userEvent.click(screen.getByRole('button', { name: /Xoá kết quả cũ, chơi lại từ đầu/ }));
+    expect(localStorage.getItem('thiep-noel:bonus')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Xoá kết quả cũ/ })).not.toBeInTheDocument();
   });
 });
 
@@ -223,9 +260,9 @@ describe('reduced motion', () => {
     Array.from(root.querySelectorAll<Element>('*')).filter((el) =>
       (el.getAttribute('class') ?? '').split(/\s+/).some((c) => c.startsWith('anim-')),
     );
-  const STEPS = ['landing', 'welcome', 'photo', 'team', 'fortune'] as const;
+  const STEPS = ['landing', 'permissions', 'welcome', 'photo', 'fortune'] as const;
   const setup = (step: (typeof STEPS)[number]) =>
-    useFlow.setState({ step, face: step === 'team' || step === 'fortune' ? fakeBitmap() : undefined, giftOpened: false });
+    useFlow.setState({ step, face: step === 'fortune' ? fakeBitmap() : undefined, giftOpened: false });
 
   it.each(STEPS)('%s: decor animates normally', (step) => {
     setup(step);

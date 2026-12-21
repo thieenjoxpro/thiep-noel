@@ -15,7 +15,7 @@ interface Props {
 const COPY = {
   auto: {
     badge: 'Đã tìm thấy khuôn mặt',
-    text: 'Mình đã cắt khuôn mặt ra khỏi nền để bạn nhập đoàn. Kéo thanh bên dưới để phóng to hoặc thu nhỏ.',
+    text: 'Mình đã cắt khuôn mặt ra khỏi nền. Kéo thanh bên dưới để phóng to hoặc thu nhỏ.',
     badgeClass: 'bg-[rgba(76,195,138,.16)] text-success-300',
     Icon: CheckIcon,
   },
@@ -120,7 +120,7 @@ export function CropLayout({ mode }: Props) {
 
       <div className="flex flex-col gap-3">
         <Button onClick={() => void place()} disabled={!content || busy} iconAfter={<ArrowRightIcon size={20} />}>
-          Nhập đoàn
+          Tiếp tục
         </Button>
         <Button variant="secondary" onClick={() => go('photo')}>
           Chọn ảnh khác

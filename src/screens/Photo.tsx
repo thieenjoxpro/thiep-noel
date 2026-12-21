@@ -41,7 +41,7 @@ export function Photo() {
         Gửi khuôn mặt của bạn
       </h1>
       <p className="balance m-0 text-base leading-[1.55] text-mist-200">
-        Mình cắt khuôn mặt bạn ra để nhập đoàn chạy tán loạn cùng cả phòng.
+        Mình cắt riêng khuôn mặt bạn ra để đặt vào quả cầu tuyết lắc quẻ 2027.
       </p>
 
       <Bauble swaying={!live} className="mt-3.5 short:mt-1">

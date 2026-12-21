@@ -28,7 +28,7 @@ const TILES = [
 /** Step 4/4 "Lắc quẻ 2027": tap the tube (or shake the phone) to draw a fortune. */
 export function Fortune() {
   const anim = useAnim();
-  const go = useFlow((s) => s.go);
+  const restart = useFlow((s) => s.restart);
   const face = useFlow((s) => s.face) ?? null;
   const index = useFlow((s) => s.fortune);
   const faceUrl = useBitmapUrl(face);
@@ -166,8 +166,8 @@ export function Fortune() {
           <Button variant="secondary" className="!h-[52px] !px-3 !text-base tiny:!h-[46px] tiny:!text-[15px]" onClick={shake}>
             Lắc lại
           </Button>
-          <Button variant="secondary" className="!h-[52px] !px-3 !text-base tiny:!h-[46px] tiny:!text-[15px]" onClick={() => go('team')}>
-            Xem cả phòng
+          <Button variant="secondary" className="!h-[52px] !px-3 !text-base tiny:!h-[46px] tiny:!text-[15px]" onClick={restart}>
+            Chơi lại từ đầu
           </Button>
         </div>
       </div>

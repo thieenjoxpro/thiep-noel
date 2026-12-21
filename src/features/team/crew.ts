@@ -51,6 +51,3 @@ export const CROWD_H = 400;
 
 /** The three faces that pop out of the opened gift. */
 export const GIFT_FACES: readonly string[] = [photo(3), photo(2), photo(12)];
-
-/** Team size including the user (the design says "15 chú lùn Noel"; the team grew since). */
-export const TEAM_SIZE = CREW.length + 1;

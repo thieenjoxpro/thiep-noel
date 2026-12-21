@@ -1,8 +1,9 @@
 import { create } from 'zustand';
+import { clearBonus } from '../features/bonus/quiz';
 import type { Box, Offset } from '../features/face/cropMath';
 
 /** 'landing' is the Merry Xmas page; 'bonus' the optional quiz (after the photo); 'welcome' the gift screen (closed, then opened with the message). */
-export type Step = 'landing' | 'bonus' | 'welcome' | 'photo' | 'processing' | 'crop' | 'manualCrop' | 'team' | 'fortune';
+export type Step = 'landing' | 'permissions' | 'bonus' | 'welcome' | 'photo' | 'processing' | 'crop' | 'manualCrop' | 'fortune';
 export type FlowError = 'no-face' | 'camera-denied' | 'model-failed' | 'too-slow';
 export type Stage = 'load' | 'detect' | 'segment';
 export type { Box };
@@ -41,6 +42,8 @@ export interface FlowState {
   setOffset(offset: Offset): void;
   /** Drops every image, closing bitmaps so their memory is freed right away. */
   reset(): void;
+  /** Starts over: forgets the saved bonus result, the opened gift and the fortune, frees the images, back to the landing page. */
+  restart(): void;
 }
 
 const initialImageState = {
@@ -81,6 +84,11 @@ export const useFlow = create<FlowState>()((set, get) => ({
   },
   setZoom: (zoom) => set({ zoom: clampZoom(zoom) }),
   setOffset: (offset) => set({ offset }),
+  restart: () => {
+    clearBonus();
+    get().reset();
+    set({ step: 'landing', giftOpened: false, fortune: undefined });
+  },
   reset: () => {
     const { source, cutout, face, runId } = get();
     closeBitmaps(source, cutout, face);
