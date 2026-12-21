@@ -85,7 +85,7 @@ Bonus game ("Khoan đã!"): the player can try for one more gift ("Chơi luôn")
 Question 1 (whose gift is it) gets **one** guess; question 2 (what is inside) up to 5. The quiz never
 says right or wrong while playing: it only keeps a yes/no per question, tells the player to open the
 real gift and press "Tiếp tục", and only then gives the verdict. Both right: the honour screen with the
-player's own cut-out face and the winner theme, screenshot it for Thiện. Otherwise a wheel of the team
+player's own cut-out face and the winner theme. Otherwise a wheel of the team
 picks who the prize is split with. Accents, case and extra words do not matter (a guess is right when it
 contains an accepted keyword).
 
