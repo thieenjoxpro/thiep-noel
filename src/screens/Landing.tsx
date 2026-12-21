@@ -18,10 +18,10 @@ import { useAnim } from '../lib/motion';
 const CREST = 'var(--welcome-crest)';
 /** Floating decorations: emoji, left %, top px, animation delay. */
 const FLOATERS = [
-  { id: 'tree', glyph: '🎄', left: '8%', top: 250, delay: 0 },
-  { id: 'star', glyph: '⭐', left: '82%', top: 214, delay: -0.4 },
-  { id: 'gift', glyph: '🎁', left: '16%', top: 330, delay: -0.8 },
-  { id: 'bell', glyph: '🔔', left: '76%', top: 320, delay: -0.2 },
+  { id: 'tree', glyph: '🎄', left: '6%', top: 392, delay: 0 },
+  { id: 'star', glyph: '⭐', left: '71%', top: 122, delay: -0.4 },
+  { id: 'gift', glyph: '🎁', left: '22%', top: 440, delay: -0.8 },
+  { id: 'bell', glyph: '🔔', left: '84%', top: 400, delay: -0.2 },
 ] as const;
 
 /** First screen: a loud, playful Merry Xmas landing page. Everything starts from here. */

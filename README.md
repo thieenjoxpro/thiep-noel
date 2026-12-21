@@ -116,7 +116,7 @@ src/
     face/     vision.ts (lazy MediaPipe), detector.ts, segmenter.ts, pipeline.ts, cropMath.ts,
               maskMath.ts, FaceView.tsx (zoom/pan), composeFace.ts, runPhoto.ts
     bonus/    quiz.ts (matching, wheel, saved outcome), answers.ts (hashed answers)
-    team/     crew.ts (who runs where), Elf.tsx (figures), shapes.ts (hat/crown paths)
+    team/     crew.ts (the numbered team list: add/remove/replace colleagues there), Elf.tsx (figures), shapes.ts (hat/crown paths)
     fortune/  fortunes.ts (the five fortunes, no repeat twice in a row), shake.ts (device shake)
     music/    musicStore.ts, player.ts, synth.ts, score.ts
     export/   cards.ts (two 1080×1350 PNGs), wrap.ts, useCardSaver.ts, saveShare.ts

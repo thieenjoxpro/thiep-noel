@@ -186,7 +186,7 @@ function Wheel({ partner, onSpun, onNext }: { partner?: number; onSpun(i: number
         </p>
       </div>
 
-      <div className="relative mx-auto mt-6 h-[280px] w-[280px] flex-none short:mt-3 short:h-[230px] short:w-[230px]">
+      <div className="relative mx-auto mt-6 h-[280px] w-[280px] flex-none short:mt-2 short:h-[214px] short:w-[214px]">
         <div
           data-testid="wheel"
           className="absolute inset-0 rounded-full border-[6px] border-gold-400 shadow-[0_0_40px_rgba(242,193,78,.25)]"

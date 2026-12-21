@@ -1,16 +1,34 @@
 /**
- * The team running on the snow (design "4. Cả phòng chạy Noel"). Photos are
- * square face crops in public/team/. Positions are in the 390-wide design space,
- * `y` measured from the top of the crowd area (design y − 290); `k` is the scale.
+ * THE TEAM: who runs on the snow, who is on the wheel, who pops out of the gift.
+ *
+ * Every colleague is a numbered square face (256×256 webp) in `public/team/NN.webp`.
+ * To change the team you only touch the number lists below. Positions, size and
+ * motion are generated from the order, there is nothing else to tune.
+ *
+ *  - Add:     save the face as the next free number, e.g. `public/team/21.webp`, and add 21 to TEAM_PHOTOS.
+ *  - Remove:  delete the number from TEAM_PHOTOS (and the file). Numbers do not have to stay consecutive.
+ *  - Replace: overwrite the file with the same number.
+ *  - The wheel shows exactly the photos in TEAM_PHOTOS, in this order.
+ *  - GIFT_PHOTOS are the 3 faces that pop out of the opened gift: pick any numbers from TEAM_PHOTOS.
  */
+export const TEAM_PHOTOS: readonly number[] = [
+  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+];
+
+export const GIFT_PHOTOS: readonly [number, number, number] = [3, 2, 12];
+
 export type Roam = 'roamA' | 'roamB' | 'roamC' | 'trip' | 'spin';
 
 export interface Member {
+  /** The photo number (the NN of `public/team/NN.webp`). */
+  no: number;
   id: string;
   src: string;
   roam: Roam;
+  /** Position in the design space: x 0–320 (left to right), y 0–300 (back to front). */
   x: number;
   y: number;
+  /** Scale: people in front are bigger. */
   k: number;
   z: number;
   /** Seconds. */
@@ -19,35 +37,39 @@ export interface Member {
   hopDelay: number;
 }
 
-const photo = (n: number) => `/team/${String(n).padStart(2, '0')}.webp`;
+export const photoSrc = (no: number): string => `/team/${String(no).padStart(2, '0')}.webp`;
 
-export const CREW: readonly Member[] = [
-  { id: 'p0', src: photo(0), roam: 'roamA', x: 40, y: 10, k: 0.62, z: 12, dur: 6, delay: 0, hopDelay: 0 },
-  { id: 'p1', src: photo(1), roam: 'roamC', x: 160, y: 16, k: 0.64, z: 12, dur: 9, delay: -2, hopDelay: -0.1 },
-  { id: 'p2', src: photo(2), roam: 'roamB', x: 270, y: 10, k: 0.62, z: 12, dur: 5.5, delay: -1, hopDelay: -0.2 },
-  { id: 'p3', src: photo(3), roam: 'trip', x: 90, y: 78, k: 0.74, z: 14, dur: 7, delay: -1, hopDelay: -0.3 },
-  { id: 'p4', src: photo(4), roam: 'roamA', x: 220, y: 72, k: 0.72, z: 14, dur: 4.8, delay: -2.4, hopDelay: 0 },
-  { id: 'p5', src: photo(5), roam: 'spin', x: 300, y: 90, k: 0.76, z: 15, dur: 3.2, delay: -0.6, hopDelay: -0.1 },
-  { id: 'p6', src: photo(6), roam: 'roamB', x: 20, y: 114, k: 0.8, z: 16, dur: 6.4, delay: -3, hopDelay: -0.2 },
-  { id: 'p7', src: photo(7), roam: 'roamC', x: 160, y: 138, k: 0.82, z: 16, dur: 8, delay: -1.4, hopDelay: -0.3 },
-  { id: 'p8', src: photo(8), roam: 'roamA', x: 280, y: 156, k: 0.84, z: 16, dur: 5.2, delay: -0.3, hopDelay: 0 },
-  { id: 'p9', src: photo(9), roam: 'trip', x: 60, y: 190, k: 0.88, z: 17, dur: 6.6, delay: -3.5, hopDelay: -0.1 },
-  { id: 'p10', src: photo(10), roam: 'roamB', x: 230, y: 210, k: 0.9, z: 18, dur: 5.8, delay: -2, hopDelay: -0.2 },
-  { id: 'p11', src: photo(11), roam: 'roamA', x: 20, y: 270, k: 0.96, z: 19, dur: 4.4, delay: -1.8, hopDelay: -0.3 },
-  { id: 'p12', src: photo(12), roam: 'roamC', x: 170, y: 300, k: 0.98, z: 19, dur: 7.2, delay: -4, hopDelay: 0 },
-  { id: 'p13', src: photo(13), roam: 'spin', x: 290, y: 282, k: 0.98, z: 19, dur: 3.8, delay: -1.2, hopDelay: -0.1 },
-  { id: 'p14', src: photo(14), roam: 'roamB', x: 320, y: 44, k: 0.68, z: 13, dur: 6.2, delay: -1.6, hopDelay: -0.2 },
-  { id: 'p15', src: photo(15), roam: 'roamC', x: 100, y: 40, k: 0.68, z: 13, dur: 8.4, delay: -3.2, hopDelay: -0.3 },
-  { id: 'p16', src: photo(16), roam: 'spin', x: 310, y: 214, k: 0.92, z: 18, dur: 3.6, delay: -2, hopDelay: 0 },
-  { id: 'p17', src: photo(17), roam: 'trip', x: 120, y: 248, k: 0.94, z: 19, dur: 6.8, delay: -2.6, hopDelay: -0.1 },
-  { id: 'p18', src: photo(18), roam: 'roamB', x: 90, y: 160, k: 0.84, z: 16, dur: 5.6, delay: -2.2, hopDelay: -0.2 },
-];
+const ROAMS: readonly Roam[] = ['roamA', 'roamB', 'roamC', 'trip', 'spin', 'roamB', 'roamA', 'roamC'];
+const frac = (v: number): number => v - Math.floor(v);
+/** Low-discrepancy (R2) constants: successive members land far apart, so any count spreads evenly. */
+const A1 = 0.7548776662466927;
+const A2 = 0.5698402909980532;
+
+/** Layout for the member at `slot` (0-based position in TEAM_PHOTOS). Pure and deterministic. */
+export function member(no: number, slot: number): Member {
+  const x = frac(0.5 + A1 * slot) * 320;
+  const y = frac(0.5 + A2 * slot) * 300;
+  const roam = ROAMS[slot % ROAMS.length] ?? 'roamA';
+  const depth = y / 300;
+  return {
+    no,
+    id: `p${no}`,
+    src: photoSrc(no),
+    roam,
+    x: Math.round(x),
+    y: Math.round(y),
+    k: Math.round((0.62 + 0.38 * depth) * 100) / 100,
+    z: 12 + Math.round(7 * depth),
+    dur: roam === 'spin' ? 3.2 + frac(slot * 0.37) : Math.round((4.2 + frac(slot * 0.37) * 5) * 10) / 10,
+    delay: -Math.round(frac(slot * 0.61) * 40) / 10,
+    hopDelay: -(slot % 4) / 10,
+  };
+}
+
+export const CREW: readonly Member[] = TEAM_PHOTOS.map(member);
 
 /** The user's own runner, centre stage (design x 150, y 520 → 230 in the crowd area). */
 export const YOU = { x: 150, y: 230, z: 30 } as const;
 
-/** Design height of the crowd area; it scales down on shorter screens. */
-export const CROWD_H = 400;
-
 /** The three faces that pop out of the opened gift. */
-export const GIFT_FACES: readonly string[] = [photo(3), photo(2), photo(12)];
+export const GIFT_FACES: readonly string[] = GIFT_PHOTOS.map(photoSrc);

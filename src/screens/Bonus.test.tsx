@@ -117,7 +117,7 @@ describe('bonus game', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
     expect(await screen.findByRole('heading', { name: 'Tiếc ghê!' })).toBeInTheDocument();
     expect(saved()).toEqual({ phase: 'lost' });
-    expect(screen.getByTestId('wheel').querySelectorAll('img')).toHaveLength(19);
+    expect(screen.getByTestId('wheel').querySelectorAll('img')).toHaveLength(21);
     await userEvent.click(screen.getByRole('button', { name: 'Quay' }));
     expect(await screen.findByRole('heading', { name: 'Chia đôi nha!' })).toBeInTheDocument();
     expect(screen.getByAltText('Người được chọn')).toHaveAttribute('src', expect.stringMatching(/^\/team\/\d\d\.webp$/));
