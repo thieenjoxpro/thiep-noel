@@ -36,7 +36,7 @@ function Offer({ onPlay, onSkip }: { onPlay(): void; onSkip(): void }) {
         <Title>Khoan đã!</Title>
         <p className="balance m-0 text-[17px] leading-[1.6] text-mist-200">
           Bạn có muốn nhận thêm 1 phần quà bằng cách trả lời câu hỏi đơn giản? Nếu thất bại phần thưởng sẽ bị chia đôi
-          với người trả lời đúng.
+          với người quay trúng tại vòng quay may mắn tiếp theo chứ?
         </p>
       </div>
       <div className="min-h-6 flex-1" />

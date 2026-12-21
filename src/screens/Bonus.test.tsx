@@ -56,7 +56,7 @@ describe('bonus game', () => {
   it('shows the offer after the photo is sent', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Khoan đã!' })).toBeInTheDocument();
-    expect(screen.getByText(/Nếu thất bại phần thưởng sẽ bị chia đôi với người trả lời đúng/)).toBeInTheDocument();
+    expect(screen.getByText(/Nếu thất bại phần thưởng sẽ bị chia đôi với người quay trúng tại vòng quay may mắn tiếp theo chứ\?/)).toBeInTheDocument();
   });
 
   it('"Sống an phận" goes straight to the gift and is remembered', async () => {
